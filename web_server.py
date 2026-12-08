@@ -328,6 +328,12 @@ def main() -> None:
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="SQLite 数据库文件，默认使用本目录数据库")
     parser.add_argument("--no-browser", action="store_true", help="启动时不自动打开浏览器")
     options = parser.parse_args()
+    if not options.db.exists():
+        if options.db.resolve() != DEFAULT_DB.resolve():
+            parser.error(f"指定的 SQLite 数据库不存在：{options.db}")
+        from initialize_demo_db import initialize_demo_db
+        initialize_demo_db(options.db)
+        print(f"已从模拟数据创建 SQLite 数据库：{options.db}", flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", options.port), make_handler(Database(options.db)))
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_port}/"

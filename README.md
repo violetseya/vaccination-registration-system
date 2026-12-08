@@ -4,11 +4,11 @@
 
 ## 启动与登录
 
-下载仓库 ZIP 或离线压缩包后，先解压，再确保电脑已安装 **Python 3.10 或更新版本**并已加入 PATH。在 Windows 中双击 `start_system.bat`，或在本目录执行 `python main.py`。本项目只使用 Python 标准库，不需要 `pip install`。浏览器会打开本地看板；服务只监听 `127.0.0.1`，关闭命令窗口或按 `Ctrl+C` 即停止。数据保存在随包提供的 `vaccination_registration.sqlite`，无需 Navicat。**仅双击 `dashboard/index.html` 无法运行**，因为登录、增删改查依赖本地 Python 后台。
+下载仓库 ZIP 或离线压缩包后，先解压，再确保电脑已安装 **Python 3.10 或更新版本**并已加入 PATH。在 Windows 中双击 `start_system.bat`，或在本目录执行 `python main.py`。本项目只使用 Python 标准库，不需要 `pip install`。浏览器会打开本地看板；服务只监听 `127.0.0.1`，关闭命令窗口或按 `Ctrl+C` 即停止。仓库 ZIP 首次启动时会从模拟数据在本机创建 `vaccination_registration.sqlite`；离线压缩包则带有构建时的 SQLite 快照。已有的本机数据库不会被覆盖，无需 Navicat。**仅双击 `dashboard/index.html` 无法运行**，因为登录、增删改查依赖本地 Python 后台。
 
-GitHub Pages 的 `docs/` 是可直接通过网址查看的**只读展示版**：可以浏览模拟数据、搜索、查看详情和统计，但不连接 SQLite，不提供登录及增删改查。完整功能须在本地运行。公开展示数据由 `build_pages_demo.py` 生成；脚本会拒绝导出非模拟数据，避免误公开真实资料。
+GitHub Pages 的 `docs/` 使用与本地版相同的看板页面、样式和交互，可用演示账号登录，展示搜索、增删改查和统计。Pages 无法运行 Python 与 SQLite，因此在线操作只修改**当前浏览器的演示数据**，不会同步到其他人或本地数据库，也不能用来保存真实接种信息。完整 SQLite 功能须在本地运行。公开的初始演示数据由 `build_pages_demo.py` 生成；脚本会拒绝导出非模拟数据，避免误公开真实资料。
 
-代码仓库：[violetseya/vaccination-registration-system](https://github.com/violetseya/vaccination-registration-system)。进入仓库点击 **Code → Download ZIP**，解压后按上面的启动步骤运行。
+代码仓库：[violetseya/vaccination-registration-system](https://github.com/violetseya/vaccination-registration-system)。进入仓库点击 **Code → Download ZIP**，解压后按上面的启动步骤运行。公开仓库不包含 SQLite 文件或工作人员密码摘要；`initialize_demo_db.py` 会在首次本机启动时为公开演示账号生成新的密码摘要。
 
 发布到 GitHub 后，在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 `main`，目录选 `/docs`。发布成功后，Pages 地址通常为 `https://<GitHub 用户名>.github.io/<仓库名>/`。`python build_release.py` 会生成 `release/vaccination-registration-system-offline.zip`，可直接发给需要在自己电脑上运行完整系统的人。
 
@@ -57,7 +57,7 @@ GitHub Pages 的 `docs/` 是可直接通过网址查看的**只读展示版**：
 
 四个外键均非空。每条接种记录必须引用真实存在的四个父表行；已被引用的父表行不能删除。`schema.sql` 是完整建表语句，`ER图.md` 是可编辑 Mermaid 图，`ER图.svg` 是可打开或插入报告的矢量图，二者与实际建库结构相符。
 
-当前数据库含接种人 10 行、疫苗 10 行、接种点 10 行、工作人员 12 行、接种记录 21 行。原四表数据库在迁移前已备份为 `backups/before_staff_2026-12-08.sqlite`；21 条原记录完整保留。`seed_test_data.sql` 包含这 63 行数据，可用于按 `schema.sql` 新建的空库，不要对当前数据库重复执行。`migrate_to_chinese_staff.py` 仅用于旧四表数据库的一次性迁移，不要对当前五表数据库再运行。
+示例数据库初始包含接种人 10 行、疫苗 10 行、接种点 10 行、工作人员 12 行、接种记录 21 行；后续在看板中新增的数据会使当前行数增加。原四表数据库在迁移前已备份为 `backups/before_staff_2026-12-08.sqlite`；21 条原记录完整保留。公开版用 `initialize_demo_db.py` 和 `docs/demo_data.json` 生成模拟数据库。`migrate_to_chinese_staff.py` 仅用于旧四表数据库的一次性迁移，不要对当前五表数据库再运行。
 
 ## 验证与程序结构
 
@@ -70,6 +70,6 @@ node test_frontend.cjs
 node test_pages_demo.cjs
 ```
 
-`verify_db.py` 检查中文表名、字段、主键、外键、行数、ER 图和完整性约束。两个 Python 测试脚本在临时数据库副本上验证五表 CRUD、统计、登录、角色权限和接种员身份绑定，不修改当前数据库。Node 前台检查脚本验证身份字段只读与操作按钮权限。`python generate_er.py` 可按实际数据库结构重新生成 SVG。
+`verify_db.py` 检查中文表名、字段、主键、外键、行数、ER 图和完整性约束。两个 Python 测试脚本在临时数据库副本上验证五表 CRUD、统计、登录、角色权限和接种员身份绑定，不修改当前数据库。首次运行测试前先启动一次系统以创建本机 SQLite。Node 前台检查脚本验证身份字段只读与操作按钮权限，Pages 检查脚本验证在线演示接口和页面一致性。`python generate_er.py` 可按实际数据库结构重新生成 SVG。
 
 网页前台在 `dashboard/`，由 `web_server.py` 提供本地页面和 JSON 接口；`backend.py` 负责 SQLite 连接、数据校验、五表增删改查和统计。网页不能直接下载数据库文件。每次 SQLite 连接都会启用 `PRAGMA foreign_keys = ON`。

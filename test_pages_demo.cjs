@@ -1,42 +1,97 @@
-// GitHub Pages 展示版的无浏览器功能检查。
+// 检查 GitHub Pages 与本地看板布局一致，并验证浏览器演示接口。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { webcrypto } = require("node:crypto");
 
-const docs = path.join(__dirname, "docs");
-const data = JSON.parse(fs.readFileSync(path.join(docs, "demo_data.json"), "utf8"));
-assert.equal(data.tables.vaccination_records.length, 21);
+const base = __dirname;
+const read = (name) => fs.readFileSync(path.join(base, name), "utf8").replace(/\r\n/g, "\n");
+const localHtml = read("dashboard/index.html");
+const pagesHtml = read("docs/index.html")
+  .replace('href="./style.css"', 'href="/style.css"')
+  .replace('  <script src="./demo_api.js" defer></script>\n', "")
+  .replace('src="./app.js"', 'src="/app.js"')
+  .replace("<strong>在线演示</strong><small>数据仅保存在此浏览器</small>", "<strong>本地 SQLite</strong><small>数据仅保存在这台电脑</small>")
+  .replace("课程演示账号见仓库 README.md；数据仅保存在此浏览器，请勿输入真实个人信息。", "课程演示账号见 README.md；请勿用于真实个人信息。");
+assert.equal(pagesHtml, localHtml, "Pages 与本地版的 HTML 布局不一致");
+assert.equal(read("docs/style.css"), read("dashboard/style.css"), "Pages 与本地版的 CSS 不一致");
+const stylesheet = read("dashboard/style.css");
+assert.match(stylesheet, /\.modal form \{[^}]*flex: 1 1 auto/,
+  "弹窗表单必须占据可用高度，避免底部操作按钮被裁切");
+assert.match(stylesheet, /\.modal-body \{[^}]*min-height: 0; overflow-y: auto/,
+  "弹窗内容区必须能单独滚动");
+assert.doesNotMatch(stylesheet.match(/\.shortcut-pair \{[^}]*\}/)?.[0] ?? "", /border|background|padding/,
+  "快捷入口不应有包住按钮的第二层边框");
+const pagesApp = read("docs/app.js")
+  .replace("<i></i>浏览器演示数据", "<i></i>本地 SQLite 已连接")
+  .replace("填写下方信息后保存到当前浏览器的演示数据", "填写下方信息后保存到 SQLite 数据库");
+assert.equal(pagesApp, read("dashboard/app.js"), "Pages 与本地版的交互代码不一致");
+
+const data = JSON.parse(read("docs/demo_data.json"));
+assert.equal(data.metadata.length, 5);
+assert.ok(data.tables.vaccination_records.length >= 21);
 assert.doesNotMatch(JSON.stringify(data), /password_hash/);
 
-const elements = new Map();
-const root = { innerHTML: "" };
-const dialog = { showModal() { this.open = true; }, close() { this.open = false; }, addEventListener() {} };
-const document = {
-  getElementById(id) {
-    if (id === "main-content") return root;
-    if (id === "detail-dialog") return dialog;
-    if (!elements.has(id)) elements.set(id, { innerHTML: "", textContent: "", value: "", addEventListener() {} });
-    return elements.get(id);
-  },
-  querySelectorAll() { return []; },
-  addEventListener() {},
-};
-const context = vm.createContext({
-  document,
-  window: { scrollTo() {} },
-  fetch: async () => ({ ok: true, json: async () => data }),
-});
-vm.runInContext(fs.readFileSync(path.join(docs, "demo.js"), "utf8"), context);
+function fakeStorage() {
+  const values = new Map();
+  return {
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); },
+  };
+}
 
-setImmediate(() => {
-  assert.match(root.innerHTML, /接种工作台/);
-  assert.match(root.innerHTML, /只展示模拟数据/);
-  vm.runInContext('navigate("vaccination_records")', context);
-  assert.match(elements.get("table-results").innerHTML, /查看/);
-  vm.runInContext('state.search="DEMO-V02-B2"; renderTableRows()', context);
-  assert.match(elements.get("result-count").textContent, /2 条匹配/);
-  vm.runInContext('navigate("statistics")', context);
-  assert.match(root.innerHTML, /累计接种剂次/);
-  console.log("Pages 展示版检查通过：数据加载、记录搜索和统计可用，未包含密码摘要。");
-});
+const localStorage = fakeStorage();
+const sessionStorage = fakeStorage();
+const window = {
+  fetch: async (url) => {
+    if (String(url).includes("demo_data.json")) return new Response(JSON.stringify(data), { status: 200 });
+    throw new Error(`Unexpected network call: ${url}`);
+  },
+};
+const context = vm.createContext({ window, location: { href: "https://violetseya.github.io/vaccination-registration-system/" },
+  localStorage, sessionStorage, Response, URL, DOMException, TextEncoder, crypto: webcrypto });
+vm.runInContext(read("docs/demo_api.js"), context);
+
+async function call(pathname, method = "GET", body = undefined) {
+  const response = await window.fetch(pathname, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  return { status: response.status, body: await response.json() };
+}
+
+(async () => {
+  assert.equal((await call("/api/me")).status, 401);
+  const admin = await call("/api/login", "POST", { username: "admin", password: "AdminDemo2026!" });
+  assert.equal(admin.status, 200);
+  assert.equal(admin.body.user.role, "管理员");
+  assert.equal((await call("/api/meta")).body.tables.length, 5);
+  assert.equal((await call("/api/records/staff?page=1")).status, 200);
+  assert.equal((await call("/api/records/vaccination_records", "POST", {})).status, 403);
+
+  const newStaff = await call("/api/records/staff", "POST", {
+    username: "pagesvax", full_name: "网页演示接种员", role: "接种员", status: "启用", password: "PagesDemo2026!",
+  });
+  assert.equal(newStaff.status, 201, JSON.stringify(newStaff.body));
+  assert.doesNotMatch(JSON.stringify(newStaff.body), /password/);
+  await call("/api/logout", "POST");
+  assert.equal((await call("/api/login", "POST", { username: "pagesvax", password: "PagesDemo2026!" })).status, 200);
+  await call("/api/logout", "POST");
+
+  const vaccinator = await call("/api/login", "POST", { username: "vax01", password: "VaxDemo01!" });
+  assert.equal(vaccinator.status, 200);
+  assert.equal((await call("/api/records/recipients", "POST", {})).status, 403);
+  const body = { recipient_id: 1, vaccine_id: 3, site_id: 1, batch_no: "DEMO-PAGES-B1", vaccinated_at: "2026-12-08 19:00:00" };
+  assert.equal((await call("/api/records/vaccination_records", "POST", { ...body, vaccinator_id: 2 })).status, 400);
+  const before = (await call("/api/stats/vaccines")).body.rows.find((row) => row.vaccine_id === 3).vaccination_count;
+  const created = await call("/api/records/vaccination_records", "POST", body);
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  assert.equal(created.body.record.vaccinator_id, vaccinator.body.user.staff_id);
+  assert.equal((await call("/api/stats/vaccines")).body.rows.find((row) => row.vaccine_id === 3).vaccination_count, before + 1);
+  assert.ok((await call("/api/records/vaccination_records?q=DEMO-PAGES-B1&page=1")).body.total >= 1);
+  const id = created.body.record.record_id;
+  await call("/api/logout", "POST");
+  await call("/api/login", "POST", { username: "vax02", password: "VaxDemo02!" });
+  assert.equal((await call(`/api/records/vaccination_records/${id}`, "PATCH", { batch_no: "FORGED" })).status, 403);
+  assert.ok(localStorage.getItem("vaccination-pages-demo-v3"), "演示操作未保存到浏览器存储");
+  console.log("Pages 检查通过：页面与本地版一致；登录、权限、搜索、身份绑定和统计可在浏览器演示。");
+})().catch((error) => { console.error(error); process.exitCode = 1; });

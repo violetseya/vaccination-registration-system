@@ -562,6 +562,16 @@
         "batch_no": "DEMO-V02-B2",
         "vaccinated_at": "2026-12-08 10:45:00",
         "vaccinator_id": 1
+      },
+      {
+        "record_id": 22,
+        "recipient_id": 1,
+        "vaccine_id": 3,
+        "site_id": 1,
+        "dose_no": 3,
+        "batch_no": "DEMO-V03-B2",
+        "vaccinated_at": "2026-12-08 18:06:00",
+        "vaccinator_id": 1
       }
     ]
   },
@@ -573,14 +583,14 @@
       "recipient_count": 2
     },
     {
-      "vaccine_id": 1,
-      "vaccine_name": "模拟疫苗01",
-      "vaccination_count": 2,
+      "vaccine_id": 3,
+      "vaccine_name": "模拟疫苗03",
+      "vaccination_count": 3,
       "recipient_count": 1
     },
     {
-      "vaccine_id": 3,
-      "vaccine_name": "模拟疫苗03",
+      "vaccine_id": 1,
+      "vaccine_name": "模拟疫苗01",
       "vaccination_count": 2,
       "recipient_count": 1
     },
@@ -625,6 +635,273 @@
       "vaccine_name": "模拟疫苗10",
       "vaccination_count": 2,
       "recipient_count": 1
+    }
+  ],
+  "metadata": [
+    {
+      "name": "recipients",
+      "label": "接种人",
+      "pk": "recipient_id",
+      "pk_label": "接种人编号",
+      "fields": [
+        {
+          "name": "full_name",
+          "label": "姓名",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "document_type",
+          "label": "证件类型",
+          "kind": "text",
+          "choices": [
+            "居民身份证",
+            "护照",
+            "其他证件"
+          ],
+          "default": null
+        },
+        {
+          "name": "document_no",
+          "label": "证件号码",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "birth_date",
+          "label": "出生日期",
+          "kind": "date",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "gender",
+          "label": "性别",
+          "kind": "text",
+          "choices": [
+            "男",
+            "女",
+            "其他",
+            "未说明"
+          ],
+          "default": null
+        },
+        {
+          "name": "contact_phone",
+          "label": "联系电话",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        }
+      ]
+    },
+    {
+      "name": "vaccines",
+      "label": "疫苗",
+      "pk": "vaccine_id",
+      "pk_label": "疫苗编号",
+      "fields": [
+        {
+          "name": "vaccine_name",
+          "label": "疫苗名称",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "manufacturer",
+          "label": "生产企业",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "vaccine_type",
+          "label": "疫苗类型",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "approval_no",
+          "label": "批准文号",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "standard_doses",
+          "label": "标准剂次数",
+          "kind": "positive_int",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "status",
+          "label": "状态",
+          "kind": "text",
+          "choices": [
+            "启用",
+            "停用"
+          ],
+          "default": "启用"
+        }
+      ]
+    },
+    {
+      "name": "vaccination_sites",
+      "label": "接种点",
+      "pk": "site_id",
+      "pk_label": "接种点编号",
+      "fields": [
+        {
+          "name": "site_name",
+          "label": "接种点名称",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "district",
+          "label": "所属区县",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "address",
+          "label": "详细地址",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "contact_phone",
+          "label": "联系电话",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "status",
+          "label": "状态",
+          "kind": "text",
+          "choices": [
+            "启用",
+            "停用"
+          ],
+          "default": "启用"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "工作人员",
+      "pk": "staff_id",
+      "pk_label": "工作人员编号",
+      "fields": [
+        {
+          "name": "username",
+          "label": "登录账号",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "full_name",
+          "label": "姓名",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "role",
+          "label": "角色",
+          "kind": "text",
+          "choices": [
+            "管理员",
+            "登记员",
+            "接种员"
+          ],
+          "default": null
+        },
+        {
+          "name": "status",
+          "label": "状态",
+          "kind": "text",
+          "choices": [
+            "启用",
+            "停用"
+          ],
+          "default": "启用"
+        },
+        {
+          "name": "password",
+          "label": "登录密码",
+          "kind": "password",
+          "choices": [],
+          "default": null
+        }
+      ]
+    },
+    {
+      "name": "vaccination_records",
+      "label": "接种记录",
+      "pk": "record_id",
+      "pk_label": "记录编号",
+      "fields": [
+        {
+          "name": "recipient_id",
+          "label": "接种人编号",
+          "kind": "positive_int",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "vaccine_id",
+          "label": "疫苗编号",
+          "kind": "positive_int",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "site_id",
+          "label": "接种点编号",
+          "kind": "positive_int",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "dose_no",
+          "label": "第几剂",
+          "kind": "positive_int",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "batch_no",
+          "label": "疫苗批号",
+          "kind": "text",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "vaccinated_at",
+          "label": "接种时间",
+          "kind": "datetime",
+          "choices": [],
+          "default": null
+        },
+        {
+          "name": "vaccinator_id",
+          "label": "接种人员编号",
+          "kind": "positive_int",
+          "choices": [],
+          "default": null
+        }
+      ]
     }
   ]
 }
