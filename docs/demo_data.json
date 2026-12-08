@@ -1,0 +1,630 @@
+{
+  "tables": {
+    "recipients": [
+      {
+        "recipient_id": 1,
+        "full_name": "测试接种人01",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P001",
+        "birth_date": "1995-01-12",
+        "gender": "女",
+        "contact_phone": "00000000001"
+      },
+      {
+        "recipient_id": 2,
+        "full_name": "测试接种人02",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P002",
+        "birth_date": "1988-03-24",
+        "gender": "男",
+        "contact_phone": "00000000002"
+      },
+      {
+        "recipient_id": 3,
+        "full_name": "测试接种人03",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P003",
+        "birth_date": "2001-06-05",
+        "gender": "女",
+        "contact_phone": "00000000003"
+      },
+      {
+        "recipient_id": 4,
+        "full_name": "测试接种人04",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P004",
+        "birth_date": "1992-08-17",
+        "gender": "男",
+        "contact_phone": "00000000004"
+      },
+      {
+        "recipient_id": 5,
+        "full_name": "测试接种人05",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P005",
+        "birth_date": "1979-11-09",
+        "gender": "女",
+        "contact_phone": "00000000005"
+      },
+      {
+        "recipient_id": 6,
+        "full_name": "测试接种人06",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P006",
+        "birth_date": "1998-02-28",
+        "gender": "男",
+        "contact_phone": "00000000006"
+      },
+      {
+        "recipient_id": 7,
+        "full_name": "测试接种人07",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P007",
+        "birth_date": "1985-05-13",
+        "gender": "女",
+        "contact_phone": "00000000007"
+      },
+      {
+        "recipient_id": 8,
+        "full_name": "测试接种人08",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P008",
+        "birth_date": "2003-07-21",
+        "gender": "男",
+        "contact_phone": "00000000008"
+      },
+      {
+        "recipient_id": 9,
+        "full_name": "测试接种人09",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P009",
+        "birth_date": "1990-09-02",
+        "gender": "女",
+        "contact_phone": "00000000009"
+      },
+      {
+        "recipient_id": 10,
+        "full_name": "测试接种人10",
+        "document_type": "其他证件",
+        "document_no": "DEMO-P010",
+        "birth_date": "1974-12-18",
+        "gender": "男",
+        "contact_phone": "00000000010"
+      }
+    ],
+    "vaccines": [
+      {
+        "vaccine_id": 1,
+        "vaccine_name": "模拟疫苗01",
+        "manufacturer": "模拟生产企业01",
+        "vaccine_type": "灭活",
+        "approval_no": "DEMO-APP-001",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 2,
+        "vaccine_name": "模拟疫苗02",
+        "manufacturer": "模拟生产企业02",
+        "vaccine_type": "重组蛋白",
+        "approval_no": "DEMO-APP-002",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 3,
+        "vaccine_name": "模拟疫苗03",
+        "manufacturer": "模拟生产企业03",
+        "vaccine_type": "mRNA",
+        "approval_no": "DEMO-APP-003",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 4,
+        "vaccine_name": "模拟疫苗04",
+        "manufacturer": "模拟生产企业04",
+        "vaccine_type": "灭活",
+        "approval_no": "DEMO-APP-004",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 5,
+        "vaccine_name": "模拟疫苗05",
+        "manufacturer": "模拟生产企业05",
+        "vaccine_type": "重组蛋白",
+        "approval_no": "DEMO-APP-005",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 6,
+        "vaccine_name": "模拟疫苗06",
+        "manufacturer": "模拟生产企业06",
+        "vaccine_type": "腺病毒载体",
+        "approval_no": "DEMO-APP-006",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 7,
+        "vaccine_name": "模拟疫苗07",
+        "manufacturer": "模拟生产企业07",
+        "vaccine_type": "灭活",
+        "approval_no": "DEMO-APP-007",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 8,
+        "vaccine_name": "模拟疫苗08",
+        "manufacturer": "模拟生产企业08",
+        "vaccine_type": "mRNA",
+        "approval_no": "DEMO-APP-008",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 9,
+        "vaccine_name": "模拟疫苗09",
+        "manufacturer": "模拟生产企业09",
+        "vaccine_type": "重组蛋白",
+        "approval_no": "DEMO-APP-009",
+        "standard_doses": 2,
+        "status": "启用"
+      },
+      {
+        "vaccine_id": 10,
+        "vaccine_name": "模拟疫苗10",
+        "manufacturer": "模拟生产企业10",
+        "vaccine_type": "灭活",
+        "approval_no": "DEMO-APP-010",
+        "standard_doses": 2,
+        "status": "启用"
+      }
+    ],
+    "vaccination_sites": [
+      {
+        "site_id": 1,
+        "site_name": "模拟接种点01",
+        "district": "模拟东区",
+        "address": "演示路01号",
+        "contact_phone": "00000010001",
+        "status": "启用"
+      },
+      {
+        "site_id": 2,
+        "site_name": "模拟接种点02",
+        "district": "模拟南区",
+        "address": "演示路02号",
+        "contact_phone": "00000010002",
+        "status": "启用"
+      },
+      {
+        "site_id": 3,
+        "site_name": "模拟接种点03",
+        "district": "模拟西区",
+        "address": "演示路03号",
+        "contact_phone": "00000010003",
+        "status": "启用"
+      },
+      {
+        "site_id": 4,
+        "site_name": "模拟接种点04",
+        "district": "模拟北区",
+        "address": "演示路04号",
+        "contact_phone": "00000010004",
+        "status": "启用"
+      },
+      {
+        "site_id": 5,
+        "site_name": "模拟接种点05",
+        "district": "模拟东区",
+        "address": "演示路05号",
+        "contact_phone": "00000010005",
+        "status": "启用"
+      },
+      {
+        "site_id": 6,
+        "site_name": "模拟接种点06",
+        "district": "模拟南区",
+        "address": "演示路06号",
+        "contact_phone": "00000010006",
+        "status": "启用"
+      },
+      {
+        "site_id": 7,
+        "site_name": "模拟接种点07",
+        "district": "模拟西区",
+        "address": "演示路07号",
+        "contact_phone": "00000010007",
+        "status": "启用"
+      },
+      {
+        "site_id": 8,
+        "site_name": "模拟接种点08",
+        "district": "模拟北区",
+        "address": "演示路08号",
+        "contact_phone": "00000010008",
+        "status": "启用"
+      },
+      {
+        "site_id": 9,
+        "site_name": "模拟接种点09",
+        "district": "模拟东区",
+        "address": "演示路09号",
+        "contact_phone": "00000010009",
+        "status": "启用"
+      },
+      {
+        "site_id": 10,
+        "site_name": "模拟接种点10",
+        "district": "模拟南区",
+        "address": "演示路10号",
+        "contact_phone": "00000010010",
+        "status": "启用"
+      }
+    ],
+    "staff": [
+      {
+        "staff_id": 1,
+        "username": "vax01",
+        "full_name": "测试接种员01",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 2,
+        "username": "vax02",
+        "full_name": "测试接种员02",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 3,
+        "username": "vax03",
+        "full_name": "测试接种员03",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 4,
+        "username": "vax04",
+        "full_name": "测试接种员04",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 5,
+        "username": "vax05",
+        "full_name": "测试接种员05",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 6,
+        "username": "vax06",
+        "full_name": "测试接种员06",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 7,
+        "username": "vax07",
+        "full_name": "测试接种员07",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 8,
+        "username": "vax08",
+        "full_name": "测试接种员08",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 9,
+        "username": "vax09",
+        "full_name": "测试接种员09",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 10,
+        "username": "vax10",
+        "full_name": "测试接种员10",
+        "role": "接种员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 11,
+        "username": "admin",
+        "full_name": "演示管理员",
+        "role": "管理员",
+        "status": "启用"
+      },
+      {
+        "staff_id": 12,
+        "username": "registrar",
+        "full_name": "演示登记员",
+        "role": "登记员",
+        "status": "启用"
+      }
+    ],
+    "vaccination_records": [
+      {
+        "record_id": 1,
+        "recipient_id": 1,
+        "vaccine_id": 3,
+        "site_id": 2,
+        "dose_no": 1,
+        "batch_no": "DEMO-V03-B1",
+        "vaccinated_at": "2026-09-01 09:00:00",
+        "vaccinator_id": 2
+      },
+      {
+        "record_id": 2,
+        "recipient_id": 2,
+        "vaccine_id": 7,
+        "site_id": 5,
+        "dose_no": 1,
+        "batch_no": "DEMO-V07-B1",
+        "vaccinated_at": "2026-09-02 09:00:00",
+        "vaccinator_id": 5
+      },
+      {
+        "record_id": 3,
+        "recipient_id": 3,
+        "vaccine_id": 1,
+        "site_id": 8,
+        "dose_no": 1,
+        "batch_no": "DEMO-V01-B1",
+        "vaccinated_at": "2026-09-03 09:00:00",
+        "vaccinator_id": 8
+      },
+      {
+        "record_id": 4,
+        "recipient_id": 4,
+        "vaccine_id": 9,
+        "site_id": 1,
+        "dose_no": 1,
+        "batch_no": "DEMO-V09-B1",
+        "vaccinated_at": "2026-09-04 09:00:00",
+        "vaccinator_id": 1
+      },
+      {
+        "record_id": 5,
+        "recipient_id": 5,
+        "vaccine_id": 5,
+        "site_id": 4,
+        "dose_no": 1,
+        "batch_no": "DEMO-V05-B1",
+        "vaccinated_at": "2026-09-05 09:00:00",
+        "vaccinator_id": 4
+      },
+      {
+        "record_id": 6,
+        "recipient_id": 6,
+        "vaccine_id": 2,
+        "site_id": 7,
+        "dose_no": 1,
+        "batch_no": "DEMO-V02-B1",
+        "vaccinated_at": "2026-09-06 09:00:00",
+        "vaccinator_id": 7
+      },
+      {
+        "record_id": 7,
+        "recipient_id": 7,
+        "vaccine_id": 10,
+        "site_id": 10,
+        "dose_no": 1,
+        "batch_no": "DEMO-V10-B1",
+        "vaccinated_at": "2026-09-07 09:00:00",
+        "vaccinator_id": 10
+      },
+      {
+        "record_id": 8,
+        "recipient_id": 8,
+        "vaccine_id": 4,
+        "site_id": 3,
+        "dose_no": 1,
+        "batch_no": "DEMO-V04-B1",
+        "vaccinated_at": "2026-09-08 09:00:00",
+        "vaccinator_id": 3
+      },
+      {
+        "record_id": 9,
+        "recipient_id": 9,
+        "vaccine_id": 8,
+        "site_id": 6,
+        "dose_no": 1,
+        "batch_no": "DEMO-V08-B1",
+        "vaccinated_at": "2026-09-09 09:00:00",
+        "vaccinator_id": 6
+      },
+      {
+        "record_id": 10,
+        "recipient_id": 10,
+        "vaccine_id": 6,
+        "site_id": 9,
+        "dose_no": 1,
+        "batch_no": "DEMO-V06-B1",
+        "vaccinated_at": "2026-09-10 09:00:00",
+        "vaccinator_id": 9
+      },
+      {
+        "record_id": 11,
+        "recipient_id": 1,
+        "vaccine_id": 3,
+        "site_id": 2,
+        "dose_no": 2,
+        "batch_no": "DEMO-V03-B2",
+        "vaccinated_at": "2026-09-29 09:30:00",
+        "vaccinator_id": 2
+      },
+      {
+        "record_id": 12,
+        "recipient_id": 2,
+        "vaccine_id": 7,
+        "site_id": 5,
+        "dose_no": 2,
+        "batch_no": "DEMO-V07-B2",
+        "vaccinated_at": "2026-09-30 09:30:00",
+        "vaccinator_id": 5
+      },
+      {
+        "record_id": 13,
+        "recipient_id": 3,
+        "vaccine_id": 1,
+        "site_id": 8,
+        "dose_no": 2,
+        "batch_no": "DEMO-V01-B2",
+        "vaccinated_at": "2026-10-01 09:30:00",
+        "vaccinator_id": 8
+      },
+      {
+        "record_id": 14,
+        "recipient_id": 4,
+        "vaccine_id": 9,
+        "site_id": 1,
+        "dose_no": 2,
+        "batch_no": "DEMO-V09-B2",
+        "vaccinated_at": "2026-10-02 09:30:00",
+        "vaccinator_id": 1
+      },
+      {
+        "record_id": 15,
+        "recipient_id": 5,
+        "vaccine_id": 5,
+        "site_id": 4,
+        "dose_no": 2,
+        "batch_no": "DEMO-V05-B2",
+        "vaccinated_at": "2026-10-03 09:30:00",
+        "vaccinator_id": 4
+      },
+      {
+        "record_id": 16,
+        "recipient_id": 6,
+        "vaccine_id": 2,
+        "site_id": 7,
+        "dose_no": 2,
+        "batch_no": "DEMO-V02-B2",
+        "vaccinated_at": "2026-10-04 09:30:00",
+        "vaccinator_id": 7
+      },
+      {
+        "record_id": 17,
+        "recipient_id": 7,
+        "vaccine_id": 10,
+        "site_id": 10,
+        "dose_no": 2,
+        "batch_no": "DEMO-V10-B2",
+        "vaccinated_at": "2026-10-05 09:30:00",
+        "vaccinator_id": 10
+      },
+      {
+        "record_id": 18,
+        "recipient_id": 8,
+        "vaccine_id": 4,
+        "site_id": 3,
+        "dose_no": 2,
+        "batch_no": "DEMO-V04-B2",
+        "vaccinated_at": "2026-10-06 09:30:00",
+        "vaccinator_id": 3
+      },
+      {
+        "record_id": 19,
+        "recipient_id": 9,
+        "vaccine_id": 8,
+        "site_id": 6,
+        "dose_no": 2,
+        "batch_no": "DEMO-V08-B2",
+        "vaccinated_at": "2026-10-07 09:30:00",
+        "vaccinator_id": 6
+      },
+      {
+        "record_id": 20,
+        "recipient_id": 10,
+        "vaccine_id": 6,
+        "site_id": 9,
+        "dose_no": 2,
+        "batch_no": "DEMO-V06-B2",
+        "vaccinated_at": "2026-10-08 09:30:00",
+        "vaccinator_id": 9
+      },
+      {
+        "record_id": 21,
+        "recipient_id": 2,
+        "vaccine_id": 2,
+        "site_id": 1,
+        "dose_no": 1,
+        "batch_no": "DEMO-V02-B2",
+        "vaccinated_at": "2026-12-08 10:45:00",
+        "vaccinator_id": 1
+      }
+    ]
+  },
+  "statistics": [
+    {
+      "vaccine_id": 2,
+      "vaccine_name": "模拟疫苗02",
+      "vaccination_count": 3,
+      "recipient_count": 2
+    },
+    {
+      "vaccine_id": 1,
+      "vaccine_name": "模拟疫苗01",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 3,
+      "vaccine_name": "模拟疫苗03",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 4,
+      "vaccine_name": "模拟疫苗04",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 5,
+      "vaccine_name": "模拟疫苗05",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 6,
+      "vaccine_name": "模拟疫苗06",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 7,
+      "vaccine_name": "模拟疫苗07",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 8,
+      "vaccine_name": "模拟疫苗08",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 9,
+      "vaccine_name": "模拟疫苗09",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    },
+    {
+      "vaccine_id": 10,
+      "vaccine_name": "模拟疫苗10",
+      "vaccination_count": 2,
+      "recipient_count": 1
+    }
+  ]
+}

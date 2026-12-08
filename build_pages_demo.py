@@ -1,0 +1,43 @@
+"""从模拟 SQLite 数据生成 GitHub Pages 只读展示数据。"""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+from backend import DEFAULT_DB, Database
+from generate_er import OUTPUT as ER_SVG
+
+ROOT = Path(__file__).resolve().parent
+DOCS = ROOT / "docs"
+
+
+def main() -> None:
+    db = Database(DEFAULT_DB)
+    recipients = db.list_records("recipients")
+    vaccines = db.list_records("vaccines")
+    sites = db.list_records("vaccination_sites")
+    staff = db.list_records("staff")
+    records = db.list_records("vaccination_records")
+    if (not recipients or
+        any(not row["document_no"].startswith("DEMO-") for row in recipients) or
+        any(not row["approval_no"].startswith("DEMO-") for row in vaccines) or
+        any(not row["site_name"].startswith("模拟") for row in sites) or
+        any(not row["full_name"].startswith(("测试", "演示")) for row in staff) or
+        any(not row["batch_no"].startswith("DEMO-") for row in records)):
+        raise SystemExit("发现非模拟数据，已停止导出，以免在 Pages 公开真实资料")
+    tables = {
+        table: db.list_records(table)
+        for table in ("recipients", "vaccines", "vaccination_sites", "staff", "vaccination_records")
+    }
+    payload = {"tables": tables, "statistics": db.statistics_by_vaccine()}
+    DOCS.mkdir(exist_ok=True)
+    (DOCS / "demo_data.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    shutil.copyfile(ER_SVG, DOCS / "ER图.svg")
+    print("已生成 GitHub Pages 只读展示数据和 ER 图；未导出密码摘要或数据库文件")
+
+
+if __name__ == "__main__":
+    main()

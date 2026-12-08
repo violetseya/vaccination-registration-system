@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+backups/
+release/
+vaccination_*test*.sqlite
+vaccination_registration_migrating.sqlite
+*.sqlite-shm
+*.sqlite-wal

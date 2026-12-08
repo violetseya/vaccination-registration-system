@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1060" viewBox="0 0 1850 1060" role="img" aria-labelledby="title desc">
+<title id="title">疫苗接种登记管理系统 ER 图</title>
+<desc id="desc">五张中文数据表，四条一对多联系。</desc>
+<rect width="1850" height="1060" fill="#F5F8FC"/>
+<text x="50" y="63" font-size="32" font-weight="700" fill="#17324D" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗接种登记管理系统 · ER 图</text>
+<text x="50" y="98" font-size="17" fill="#557089" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">5 张数据表 · 1 张业务流水表 · 4 条 1:n 联系 · 与 SQLite 实际建库一致</text>
+<path d="M540 320 L680 455" fill="none" stroke="#2864B4" stroke-width="3.5"/>
+<rect x="555" y="334" width="110" height="58" rx="12" fill="white" stroke="#2864B4" stroke-width="2"/>
+<text x="610" y="359" text-anchor="middle" font-size="18" font-weight="700" fill="#2864B4">1 : n</text>
+<text x="610" y="379" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接受接种</text>
+<path d="M540 795 L680 670" fill="none" stroke="#188D9A" stroke-width="3.5"/>
+<rect x="555" y="719" width="110" height="58" rx="12" fill="white" stroke="#188D9A" stroke-width="2"/>
+<text x="610" y="744" text-anchor="middle" font-size="18" font-weight="700" fill="#188D9A">1 : n</text>
+<text x="610" y="764" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">用于接种</text>
+<path d="M1310 320 L1170 455" fill="none" stroke="#7A5CB4" stroke-width="3.5"/>
+<rect x="1185" y="334" width="110" height="58" rx="12" fill="white" stroke="#7A5CB4" stroke-width="2"/>
+<text x="1240" y="359" text-anchor="middle" font-size="18" font-weight="700" fill="#7A5CB4">1 : n</text>
+<text x="1240" y="379" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">实施地点</text>
+<path d="M1310 795 L1170 670" fill="none" stroke="#547181" stroke-width="3.5"/>
+<rect x="1185" y="719" width="110" height="58" rx="12" fill="white" stroke="#547181" stroke-width="2"/>
+<text x="1240" y="744" text-anchor="middle" font-size="18" font-weight="700" fill="#547181">1 : n</text>
+<text x="1240" y="764" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种员确认</text>
+<rect x="50" y="145" width="490" height="345" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M68 145 H522 Q540 145 540 163 V208 H50 V163 Q50 145 68 145" fill="#2864B4"/>
+<text x="72" y="184" font-size="23" font-weight="700" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种人</text>
+<text x="520" y="184" text-anchor="end" font-size="13" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">实体表</text>
+<rect x="62" y="221" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="72" y="245" font-size="13" font-weight="700" fill="#2864B4">PK</text>
+<text x="106" y="245" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">recipient_id</text>
+<text x="360" y="245" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种人编号</text>
+<text x="524" y="245" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="106" y="281" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">full_name</text>
+<text x="360" y="281" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">姓名</text>
+<text x="524" y="281" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="62" y="293" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="106" y="317" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">document_type</text>
+<text x="360" y="317" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">证件类型</text>
+<text x="524" y="317" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="106" y="353" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">document_no</text>
+<text x="360" y="353" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">证件号码</text>
+<text x="524" y="353" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="62" y="365" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="106" y="389" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">birth_date</text>
+<text x="360" y="389" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">出生日期</text>
+<text x="524" y="389" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="106" y="425" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">gender</text>
+<text x="360" y="425" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">性别</text>
+<text x="524" y="425" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="62" y="437" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="106" y="461" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">contact_phone</text>
+<text x="360" y="461" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">联系电话</text>
+<text x="524" y="461" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="50" y="620" width="490" height="345" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M68 620 H522 Q540 620 540 638 V683 H50 V638 Q50 620 68 620" fill="#188D9A"/>
+<text x="72" y="659" font-size="23" font-weight="700" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗</text>
+<text x="520" y="659" text-anchor="end" font-size="13" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">实体表</text>
+<rect x="62" y="696" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="72" y="720" font-size="13" font-weight="700" fill="#188D9A">PK</text>
+<text x="106" y="720" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">vaccine_id</text>
+<text x="360" y="720" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗编号</text>
+<text x="524" y="720" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="106" y="756" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">vaccine_name</text>
+<text x="360" y="756" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗名称</text>
+<text x="524" y="756" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="62" y="768" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="106" y="792" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">manufacturer</text>
+<text x="360" y="792" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">生产企业</text>
+<text x="524" y="792" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="106" y="828" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">vaccine_type</text>
+<text x="360" y="828" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗类型</text>
+<text x="524" y="828" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="62" y="840" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="106" y="864" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">approval_no</text>
+<text x="360" y="864" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">批准文号</text>
+<text x="524" y="864" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="106" y="900" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">standard_doses</text>
+<text x="360" y="900" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">标准剂次数</text>
+<text x="524" y="900" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<rect x="62" y="912" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="106" y="936" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">status</text>
+<text x="360" y="936" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">状态</text>
+<text x="524" y="936" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="1310" y="145" width="490" height="309" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1328 145 H1782 Q1800 145 1800 163 V208 H1310 V163 Q1310 145 1328 145" fill="#7A5CB4"/>
+<text x="1332" y="184" font-size="23" font-weight="700" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种点</text>
+<text x="1780" y="184" text-anchor="end" font-size="13" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">实体表</text>
+<rect x="1322" y="221" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="1332" y="245" font-size="13" font-weight="700" fill="#7A5CB4">PK</text>
+<text x="1366" y="245" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">site_id</text>
+<text x="1620" y="245" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种点编号</text>
+<text x="1784" y="245" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="1366" y="281" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">site_name</text>
+<text x="1620" y="281" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种点名称</text>
+<text x="1784" y="281" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="1322" y="293" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="1366" y="317" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">district</text>
+<text x="1620" y="317" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">所属区县</text>
+<text x="1784" y="317" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="1366" y="353" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">address</text>
+<text x="1620" y="353" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">详细地址</text>
+<text x="1784" y="353" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="1322" y="365" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="1366" y="389" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">contact_phone</text>
+<text x="1620" y="389" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">联系电话</text>
+<text x="1784" y="389" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="1366" y="425" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">status</text>
+<text x="1620" y="425" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">状态</text>
+<text x="1784" y="425" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="1310" y="620" width="490" height="309" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1328 620 H1782 Q1800 620 1800 638 V683 H1310 V638 Q1310 620 1328 620" fill="#547181"/>
+<text x="1332" y="659" font-size="23" font-weight="700" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">工作人员</text>
+<text x="1780" y="659" text-anchor="end" font-size="13" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">实体表</text>
+<rect x="1322" y="696" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="1332" y="720" font-size="13" font-weight="700" fill="#547181">PK</text>
+<text x="1366" y="720" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">staff_id</text>
+<text x="1620" y="720" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">工作人员编号</text>
+<text x="1784" y="720" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="1366" y="756" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">username</text>
+<text x="1620" y="756" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">登录账号</text>
+<text x="1784" y="756" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="1322" y="768" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="1366" y="792" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">full_name</text>
+<text x="1620" y="792" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">姓名</text>
+<text x="1784" y="792" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="1366" y="828" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">role</text>
+<text x="1620" y="828" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">角色</text>
+<text x="1784" y="828" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="1322" y="840" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="1366" y="864" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">password_hash</text>
+<text x="1620" y="864" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">密码摘要</text>
+<text x="1784" y="864" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="1366" y="900" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">status</text>
+<text x="1620" y="900" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">状态</text>
+<text x="1784" y="900" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="680" y="365" width="490" height="381" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M698 365 H1152 Q1170 365 1170 383 V428 H680 V383 Q680 365 698 365" fill="#D27032"/>
+<text x="702" y="404" font-size="23" font-weight="700" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种记录</text>
+<text x="1150" y="404" text-anchor="end" font-size="13" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">业务流水表</text>
+<rect x="692" y="441" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="702" y="465" font-size="13" font-weight="700" fill="#D27032">PK</text>
+<text x="736" y="465" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">record_id</text>
+<text x="990" y="465" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">记录编号</text>
+<text x="1154" y="465" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="702" y="501" font-size="13" font-weight="700" fill="#D27032">FK</text>
+<text x="736" y="501" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">recipient_id</text>
+<text x="990" y="501" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种人编号</text>
+<text x="1154" y="501" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<rect x="692" y="513" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="702" y="537" font-size="13" font-weight="700" fill="#D27032">FK</text>
+<text x="736" y="537" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">vaccine_id</text>
+<text x="990" y="537" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗编号</text>
+<text x="1154" y="537" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="702" y="573" font-size="13" font-weight="700" fill="#D27032">FK</text>
+<text x="736" y="573" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">site_id</text>
+<text x="990" y="573" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种点编号</text>
+<text x="1154" y="573" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<rect x="692" y="585" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="736" y="609" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">dose_no</text>
+<text x="990" y="609" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">第几剂</text>
+<text x="1154" y="609" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="736" y="645" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">batch_no</text>
+<text x="990" y="645" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗批号</text>
+<text x="1154" y="645" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<rect x="692" y="657" width="466" height="34" rx="5" fill="#F2F7FB"/>
+<text x="736" y="681" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">vaccinated_at</text>
+<text x="990" y="681" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种时间</text>
+<text x="1154" y="681" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
+<text x="702" y="717" font-size="13" font-weight="700" fill="#D27032">FK</text>
+<text x="736" y="717" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">vaccinator_id</text>
+<text x="990" y="717" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种人员编号</text>
+<text x="1154" y="717" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
+<text x="50" y="1022" font-size="16" fill="#526B83" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">每条接种记录必须关联 1 位接种人、1 种疫苗、1 个接种点和 1 位工作人员（接种员）；每个父实体可对应 0～多条记录。</text>
+</svg>
