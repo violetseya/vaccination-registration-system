@@ -13,7 +13,7 @@ FILES = [
     ".gitignore", "README.md", "start_system.bat", "main.py", "web_server.py",
     "backend.py", "initialize_demo_db.py", "schema.sql", "vaccination_registration.sqlite",
     "ER图.md", "ER图.svg", "generate_er.py", "verify_db.py",
-    "migrate_to_chinese_staff.py", "build_pages_demo.py", "build_release.py",
+    "migrate_demo_accounts.py", "build_pages_demo.py", "build_release.py",
     "test_system.py", "test_web.py", "test_frontend.cjs", "test_pages_demo.cjs",
     "dashboard/index.html", "dashboard/app.js", "dashboard/style.css",
     "docs/.nojekyll", "docs/index.html", "docs/style.css", "docs/app.js", "docs/demo_api.js", "docs/demo_data.json", "docs/ER图.svg",

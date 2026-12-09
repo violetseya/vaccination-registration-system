@@ -79,11 +79,11 @@
     <form id="login-form" class="login-card">
       <div class="login-mark" aria-hidden="true">＋</div>
       <h1>工作人员登录</h1>
-      <p>使用本人账号进入接种登记管理系统。接种记录由接种员本人确认。</p>
+      <p>课程演示登录：账号按工作人员编号生成，密码任意输入；无法核验本人身份。</p>
       <label for="login-username">登录账号</label>
-      <input id="login-username" name="username" autocomplete="username" required>
-      <label for="login-password">登录密码</label>
-      <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <input id="login-username" name="username" inputmode="numeric" pattern="[0-9]{3,}" placeholder="如 001" autocomplete="username" required>
+      <label for="login-password">演示密码（任意输入）</label>
+      <input id="login-password" name="password" type="password" autocomplete="off">
       <div id="login-error" class="login-error" role="alert"></div>
       <button class="button button-primary" type="submit" id="login-submit">登录系统</button>
       <small>课程演示账号见仓库 README.md；数据仅保存在此浏览器，请勿输入真实个人信息。</small>

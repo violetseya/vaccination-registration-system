@@ -12,7 +12,7 @@ LABELS = {
     "接种人": [("recipient_id", "接种人编号"), ("full_name", "姓名"), ("document_type", "证件类型"), ("document_no", "证件号码"), ("birth_date", "出生日期"), ("gender", "性别"), ("contact_phone", "联系电话")],
     "疫苗": [("vaccine_id", "疫苗编号"), ("vaccine_name", "疫苗名称"), ("manufacturer", "生产企业"), ("vaccine_type", "疫苗类型"), ("approval_no", "批准文号"), ("standard_doses", "标准剂次数"), ("status", "状态")],
     "接种点": [("site_id", "接种点编号"), ("site_name", "接种点名称"), ("district", "所属区县"), ("address", "详细地址"), ("contact_phone", "联系电话"), ("status", "状态")],
-    "工作人员": [("staff_id", "工作人员编号"), ("username", "登录账号"), ("full_name", "姓名"), ("role", "角色"), ("password_hash", "密码摘要"), ("status", "状态")],
+    "工作人员": [("staff_id", "工作人员编号"), ("username", "登录账号"), ("full_name", "姓名"), ("role", "角色"), ("status", "状态")],
     "接种记录": [("record_id", "记录编号"), ("recipient_id", "接种人编号"), ("vaccine_id", "疫苗编号"), ("site_id", "接种点编号"), ("dose_no", "第几剂"), ("batch_no", "疫苗批号"), ("vaccinated_at", "接种时间"), ("vaccinator_id", "接种人员编号")],
 }
 RELATIONS = [

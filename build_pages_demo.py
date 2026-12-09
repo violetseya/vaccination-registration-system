@@ -25,6 +25,7 @@ def main(db_path: Path = DEFAULT_DB) -> None:
         any(not row["approval_no"].startswith("DEMO-") for row in vaccines) or
         any(not row["site_name"].startswith("模拟") for row in sites) or
         any(not row["full_name"].startswith(("测试", "演示")) for row in staff) or
+        any(row["username"] != f"{row['staff_id']:03d}" for row in staff) or
         any(not row["batch_no"].startswith("DEMO-") for row in records)):
         raise SystemExit("发现非模拟数据，已停止导出，以免在 Pages 公开真实资料")
     tables = {
@@ -38,7 +39,7 @@ def main(db_path: Path = DEFAULT_DB) -> None:
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     shutil.copyfile(ER_SVG, DOCS / "ER图.svg")
-    print("已生成 GitHub Pages 浏览器演示数据和 ER 图；未导出密码摘要或数据库文件")
+    print("已生成 GitHub Pages 浏览器演示数据和 ER 图；未导出数据库文件")
 
 
 if __name__ == "__main__":

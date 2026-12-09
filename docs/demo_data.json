@@ -269,84 +269,84 @@
     "staff": [
       {
         "staff_id": 1,
-        "username": "vax01",
+        "username": "001",
         "full_name": "测试接种员01",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 2,
-        "username": "vax02",
+        "username": "002",
         "full_name": "测试接种员02",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 3,
-        "username": "vax03",
+        "username": "003",
         "full_name": "测试接种员03",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 4,
-        "username": "vax04",
+        "username": "004",
         "full_name": "测试接种员04",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 5,
-        "username": "vax05",
+        "username": "005",
         "full_name": "测试接种员05",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 6,
-        "username": "vax06",
+        "username": "006",
         "full_name": "测试接种员06",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 7,
-        "username": "vax07",
+        "username": "007",
         "full_name": "测试接种员07",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 8,
-        "username": "vax08",
+        "username": "008",
         "full_name": "测试接种员08",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 9,
-        "username": "vax09",
+        "username": "009",
         "full_name": "测试接种员09",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 10,
-        "username": "vax10",
+        "username": "010",
         "full_name": "测试接种员10",
         "role": "接种员",
         "status": "启用"
       },
       {
         "staff_id": 11,
-        "username": "admin",
+        "username": "011",
         "full_name": "演示管理员",
         "role": "管理员",
         "status": "启用"
       },
       {
         "staff_id": 12,
-        "username": "registrar",
+        "username": "012",
         "full_name": "演示登记员",
         "role": "登记员",
         "status": "启用"
@@ -805,7 +805,7 @@
         {
           "name": "username",
           "label": "登录账号",
-          "kind": "text",
+          "kind": "readonly",
           "choices": [],
           "default": null
         },
@@ -836,13 +836,6 @@
             "停用"
           ],
           "default": "启用"
-        },
-        {
-          "name": "password",
-          "label": "登录密码",
-          "kind": "password",
-          "choices": [],
-          "default": null
         }
       ]
     },

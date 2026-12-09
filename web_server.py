@@ -15,7 +15,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
-from backend import DEFAULT_DB, PK_LABELS, TABLES, DataError, Database, FieldSpec, table_spec
+from backend import DEFAULT_DB, PK_LABELS, TABLES, DataError, Database, table_spec
 
 
 ROOT = Path(__file__).resolve().parent
@@ -135,10 +135,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "label": spec.label,
                 "pk": spec.pk,
                 "pk_label": PK_LABELS[spec.pk],
-                "fields": [asdict(field) for field in spec.fields] + (
-                    [asdict(FieldSpec("password", "登录密码", kind="password"))]
-                    if spec.name == "staff" else []
-                ),
+                "fields": [asdict(field) for field in spec.fields],
             }
             for spec in TABLES.values()
         ]
@@ -172,7 +169,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             body = self._body()
             user = self.database.authenticate(body.get("username", ""), body.get("password", ""))
             if user is None:
-                self._json(401, {"error": "账号或密码错误，或账号已停用"})
+                self._json(401, {"error": "账号不存在或已停用"})
                 return
             token = self.sessions.create(user["staff_id"])
             self._json(200, {"user": user}, {
@@ -334,6 +331,11 @@ def main() -> None:
         from initialize_demo_db import initialize_demo_db
         initialize_demo_db(options.db)
         print(f"已从模拟数据创建 SQLite 数据库：{options.db}", flush=True)
+    elif options.db.resolve() == DEFAULT_DB.resolve():
+        from migrate_demo_accounts import migrate_demo_accounts
+        backup = migrate_demo_accounts(options.db)
+        if backup:
+            print(f"已升级为编号演示账号，旧数据库备份：{backup}", flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", options.port), make_handler(Database(options.db)))
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_port}/"

@@ -262,7 +262,7 @@ function renderTable(table) {
     vaccines: "维护疫苗产品和批准文号",
     vaccination_sites: "维护接种点位置及联络方式",
     vaccination_records: "登记每一次实际接种及对应批号",
-    staff: "管理登录账号、角色和在岗状态",
+    staff: "管理编号账号、角色和在岗状态",
   };
   root.innerHTML = `
     <div class="section-heading"><div class="section-title"><div class="eyebrow">DATA MANAGEMENT</div><h1>${escapeHtml(spec.label)}管理</h1><p>${escapeHtml(descriptions[table])}</p></div><div class="section-actions"><button type="button" class="button button-outline" data-action="refresh">刷新列表</button>${canAdd(table) ? `<button type="button" class="button button-primary" data-action="add" data-table="${table}">新增${escapeHtml(spec.label)}</button>` : ""}</div></div>
@@ -407,9 +407,12 @@ async function openDetail(table, id) {
 function fieldMarkup(table, field, record) {
   let value = record[field.name] ?? field.default ?? "";
   const label = table === "vaccination_records" ? (fkDisplayLabels[field.name] || field.label) : field.label;
+  if (table === "staff" && field.name === "username") {
+    return `<div class="form-field"><label>登录账号</label><div class="identity-field">${record.staff_id ? escapeHtml(value) : "保存后自动生成"}<span>与工作人员编号一致</span></div><div class="form-help">账号由系统按编号生成，不能手动修改</div></div>`;
+  }
   if (table === "vaccination_records" && field.name === "vaccinator_id") {
     const name = record.vaccinator_name || state.user.full_name;
-    return `<div class="form-field"><label>接种人员</label><div class="identity-field">${escapeHtml(name)} · ${escapeHtml(record.vaccinator_id || state.user.staff_id)} <span>登录身份绑定</span></div><div class="form-help">由当前登录的接种员确认，不能手动填写或改名</div></div>`;
+    return `<div class="form-field"><label>接种人员</label><div class="identity-field">${escapeHtml(name)} · ${escapeHtml(record.vaccinator_id || state.user.staff_id)} <span>演示账号关联</span></div><div class="form-help">记录关联当前账号，不能手动改名；演示登录不验证本人身份</div></div>`;
   }
   if (table === "vaccination_records" && fkLookups[field.name]) {
     const key = { recipient_id: "recipient", vaccine_id: "vaccine", site_id: "site" }[field.name];
@@ -432,12 +435,11 @@ function fieldMarkup(table, field, record) {
     if (field.kind === "date") type = "date";
     if (field.kind === "datetime") { type = "datetime-local"; value = String(value).replace(" ", "T"); }
     if (field.kind === "positive_int") type = "number";
-    if (field.kind === "password") type = "password";
     if (field.name === "contact_phone") type = "tel";
     const constraints = field.kind === "positive_int" ? ' min="1" step="1"' : field.kind === "datetime" ? ' step="1"' : "";
-    input = `<input name="${field.name}" type="${type}" value="${field.kind === "password" ? "" : escapeHtml(value)}" ${field.kind === "password" && record.staff_id ? "" : "required"}${constraints} autocomplete="off">`;
+    input = `<input name="${field.name}" type="${type}" value="${escapeHtml(value)}" required${constraints} autocomplete="off">`;
   }
-  const help = field.kind === "datetime" ? '<div class="form-help">日期与时间均为必填</div>' : field.kind === "password" ? `<div class="form-help">${record.staff_id ? "留空则保留原密码；填写至少 10 位可重设" : "至少 10 位字符；请仅交给本人使用"}</div>` : "";
+  const help = field.kind === "datetime" ? '<div class="form-help">日期与时间均为必填</div>' : "";
   return `<div class="form-field"><label for="field-${field.name}">${escapeHtml(label)}</label>${input.replace(`name="${field.name}"`, `id="field-${field.name}" name="${field.name}"`)}${help}</div>`;
 }
 
@@ -849,9 +851,8 @@ async function saveForm(event) {
     }
   }
   for (const field of state.meta[table].fields) {
-    if (field.name === "vaccinator_id") continue;
+    if (field.name === "vaccinator_id" || field.kind === "readonly") continue;
     let value = String(data.get(field.name) ?? "").trim();
-    if (field.kind === "password" && id && !value) continue;
     if (field.kind === "datetime") {
       value = value.replace("T", " ");
       if (value.length === 16) value += ":00";

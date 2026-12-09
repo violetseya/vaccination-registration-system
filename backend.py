@@ -3,9 +3,6 @@
 from __future__ import annotations
 
 import re
-import hashlib
-import hmac
-import secrets
 import sqlite3
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -26,26 +23,6 @@ DB_TABLES = {
 
 def physical(table: str) -> str:
     return f'"{DB_TABLES[table]}"'
-
-
-def hash_password(password: str) -> str:
-    if len(password) < 10:
-        raise DataError("登录密码至少 10 个字符")
-    salt = secrets.token_bytes(16)
-    iterations = 300_000
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
-    return f"pbkdf2_sha256${iterations}${salt.hex()}${digest.hex()}"
-
-
-def verify_password(password: str, stored: str) -> bool:
-    try:
-        algorithm, count, salt, expected = stored.split("$")
-        if algorithm != "pbkdf2_sha256":
-            return False
-        actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), int(count))
-        return hmac.compare_digest(actual, bytes.fromhex(expected))
-    except (ValueError, TypeError):
-        return False
 
 
 class DataError(Exception):
@@ -115,7 +92,7 @@ TABLES: dict[str, TableSpec] = {
     "staff": TableSpec(
         "staff", "工作人员", "staff_id",
         (
-            FieldSpec("username", "登录账号"),
+            FieldSpec("username", "登录账号", kind="readonly"),
             FieldSpec("full_name", "姓名"),
             FieldSpec("role", "角色", choices=("管理员", "登记员", "接种员")),
             FieldSpec("status", "状态", choices=("启用", "停用"), default="启用"),
@@ -242,12 +219,13 @@ class Database:
 
     @staticmethod
     def _values(spec: TableSpec, payload: Mapping[str, object], *, partial: bool) -> dict[str, str | int]:
-        allowed = {field.name for field in spec.fields}
+        editable = [field for field in spec.fields if field.kind != "readonly"]
+        allowed = {field.name for field in editable}
         unexpected = set(payload) - allowed
         if unexpected:
             raise DataError(f"{spec.label}不允许修改字段：{', '.join(sorted(unexpected))}")
         values = {}
-        for field in spec.fields:
+        for field in editable:
             if field.name in payload:
                 values[field.name] = normalize_value(field, payload[field.name])
             elif not partial:
@@ -262,18 +240,16 @@ class Database:
                    actor_staff_id: int | None = None) -> int:
         spec = table_spec(table)
         if table == "staff":
-            data = dict(payload)
-            password = str(data.pop("password", ""))
-            values = self._values(spec, data, partial=False)
-            values["username"] = str(values["username"]).lower()
-            if not re.fullmatch(r"[a-z][a-z0-9_]{2,31}", values["username"]):
-                raise DataError("登录账号需为 3～32 位英文字母、数字或下划线，且以字母开头")
-            hashed = hash_password(password)
+            values = self._values(spec, payload, partial=False)
             with self._connection(write=True) as conn:
+                next_id = conn.execute(
+                    'SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = ?), 0) + 1',
+                    ("工作人员",),
+                ).fetchone()[0]
                 result = conn.execute(
-                    'INSERT INTO "工作人员" (username, full_name, role, password_hash, status) '
+                    'INSERT INTO "工作人员" (staff_id, username, full_name, role, status) '
                     'VALUES (?, ?, ?, ?, ?)',
-                    (values["username"], values["full_name"], values["role"], hashed, values["status"]),
+                    (next_id, f"{next_id:03d}", values["full_name"], values["role"], values["status"]),
                 )
                 return int(result.lastrowid)
         if table == "vaccination_records" and any(key in payload for key in ("vaccinator_id", "vaccinator_name")):
@@ -373,17 +349,7 @@ class Database:
         if table == "vaccination_records" and any(field in changes for field in ("vaccinator_id", "vaccinator_name")):
             raise DataError("接种人员身份不可修改")
         if table == "staff":
-            raw = dict(changes)
-            password = str(raw.pop("password", ""))
-            values = self._values(spec, raw, partial=True) if raw else {}
-            if "username" in values:
-                values["username"] = str(values["username"]).lower()
-                if not re.fullmatch(r"[a-z][a-z0-9_]{2,31}", values["username"]):
-                    raise DataError("登录账号需为 3～32 位英文字母、数字或下划线，且以字母开头")
-            if password:
-                values["password_hash"] = hash_password(password)
-            if not values:
-                raise DataError("没有需要修改的字段")
+            values = self._values(spec, changes, partial=True)
         else:
             values = self._values(spec, changes, partial=True)
         with self._connection(write=True) as conn:
@@ -469,15 +435,16 @@ class Database:
         if row is None or row["role"] != "接种员" or row["status"] != "启用":
             raise DataError("只有启用的接种员账号可以确认接种记录")
 
-    def authenticate(self, username: str, password: str) -> dict | None:
-        name = str(username).strip().lower()
-        if not name or not password:
+    def authenticate(self, username: str, password: str = "") -> dict | None:
+        name = str(username).strip()
+        if not name:
             return None
         with self._connection() as conn:
             row = conn.execute(
-                'SELECT * FROM "工作人员" WHERE username = ? AND status = ?', (name, "启用")
+                'SELECT staff_id, username, full_name, role, status FROM "工作人员" '
+                'WHERE username = ? AND status = ?', (name, "启用")
             ).fetchone()
-        if not row or not verify_password(password, row["password_hash"]):
+        if not row:
             return None
         return {key: row[key] for key in ("staff_id", "username", "full_name", "role", "status")}
 

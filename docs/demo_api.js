@@ -37,6 +37,17 @@
       } catch {
         model = { version: 3, tables: copy(initial.tables) };
       }
+      let changed = false;
+      for (const row of model.tables.staff) {
+        const username = String(row.staff_id).padStart(3, "0");
+        if (row.username !== username) { row.username = username; changed = true; }
+        if ("demo_password_digest" in row) { delete row.demo_password_digest; changed = true; }
+      }
+      if (!model.next_staff_id) {
+        model.next_staff_id = Math.max(0, ...model.tables.staff.map((row) => row.staff_id)) + 1;
+        changed = true;
+      }
+      if (changed) persist();
     }
     return initial;
   }
@@ -124,9 +135,8 @@
 
   function fieldsFor(initial, table, payload, partial) {
     const spec = initial.metadata.find((item) => item.name === table);
-    const fields = spec.fields.filter((item) => item.name !== "password" && item.name !== "vaccinator_id");
+    const fields = spec.fields.filter((item) => item.kind !== "readonly" && item.name !== "vaccinator_id");
     const allowed = new Set(fields.map((item) => item.name));
-    if (table === "staff") allowed.add("password");
     for (const key of Object.keys(payload)) if (!allowed.has(key)) fail(400, `${spec.label}不允许修改字段：${key}`);
     const result = {};
     for (const field of fields) {
@@ -134,7 +144,6 @@
       else if (!partial && field.default !== null && field.default !== undefined) result[field.name] = field.default;
       else if (!partial && !(table === "vaccination_records" && field.name === "dose_no")) fail(400, `缺少必填字段：${field.label}`);
     }
-    if (table === "staff" && "password" in payload) result.password = String(payload.password ?? "");
     return result;
   }
 
@@ -221,34 +230,9 @@
     return { records: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length, page, page_size: pageSize };
   }
 
-  async function passwordDigest(password) {
-    const bytes = new TextEncoder().encode(`vaccination-pages-demo-v3|${password}`);
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
-    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  }
-
-  function seedPassword(staffId) {
-    if (staffId === 11) return "AdminDemo2026!";
-    if (staffId === 12) return "RegisterDemo2026!";
-    if (staffId >= 1 && staffId <= 10) return `VaxDemo${String(staffId).padStart(2, "0")}!`;
-    return null;
-  }
-
-  async function passwordMatches(row, password) {
-    if (row.demo_password_digest) return row.demo_password_digest === await passwordDigest(password);
-    return seedPassword(row.staff_id) === password;
-  }
-
   async function create(initial, table, payload, user) {
     if (table === "vaccination_records" && ("vaccinator_id" in payload || "vaccinator_name" in payload)) fail(400, "接种人员身份由当前登录账号确定，不能手动指定");
     const values = fieldsFor(initial, table, payload, false);
-    if (table === "staff") {
-      values.username = values.username.toLowerCase();
-      if (!/^[a-z][a-z0-9_]{2,31}$/.test(values.username)) fail(400, "登录账号需为 3～32 位英文字母、数字或下划线，且以字母开头");
-      if ((values.password || "").length < 10) fail(400, "登录密码至少 10 个字符");
-      values.demo_password_digest = await passwordDigest(values.password);
-      delete values.password;
-    }
     if (table === "vaccination_records") {
       active("vaccines", values.vaccine_id, "疫苗");
       active("vaccination_sites", values.site_id, "接种点");
@@ -257,7 +241,9 @@
       values.dose_no = dose;
       values.vaccinator_id = user.staff_id;
     }
-    const id = Math.max(0, ...model.tables[table].map((row) => row[PK[table]])) + 1;
+    const id = table === "staff" ? model.next_staff_id++
+      : Math.max(0, ...model.tables[table].map((row) => row[PK[table]])) + 1;
+    if (table === "staff") values.username = String(id).padStart(3, "0");
     const row = { [PK[table]]: id, ...values };
     unique(table, row);
     model.tables[table].push(row);
@@ -271,17 +257,6 @@
     if (!original) fail(404, "未找到对应记录");
     if (table === "vaccination_records" && ("vaccinator_id" in payload || "vaccinator_name" in payload)) fail(400, "接种人员身份不可修改");
     const changes = fieldsFor(initial, table, payload, true);
-    if (table === "staff") {
-      if ("username" in changes) {
-        changes.username = changes.username.toLowerCase();
-        if (!/^[a-z][a-z0-9_]{2,31}$/.test(changes.username)) fail(400, "登录账号格式无效");
-      }
-      if (changes.password) {
-        if (changes.password.length < 10) fail(400, "登录密码至少 10 个字符");
-        changes.demo_password_digest = await passwordDigest(changes.password);
-      }
-      delete changes.password;
-    }
     if (!Object.keys(changes).length) fail(400, "没有需要修改的字段");
     const row = { ...original, ...changes };
     if (table === "staff" && original.role === "管理员" && original.status === "启用" &&
@@ -329,9 +304,9 @@
     if (path === "/api/health" && method === "GET") return { status: "ok", database: "浏览器演示数据" };
     if (path === "/api/login" && method === "POST") {
       const payload = bodyOf(options);
-      const username = String(payload.username ?? "").trim().toLowerCase();
+      const username = String(payload.username ?? "").trim();
       const row = model.tables.staff.find((item) => item.username === username && item.status === "启用");
-      if (!row || !(await passwordMatches(row, String(payload.password ?? "")))) fail(401, "账号或密码错误，或账号已停用");
+      if (!row) fail(401, "账号不存在或已停用");
       sessionStorage.setItem(SESSION_KEY, String(row.staff_id));
       return { user: publicStaff(row) };
     }

@@ -32,6 +32,8 @@ const data = JSON.parse(read("docs/demo_data.json"));
 assert.equal(data.metadata.length, 5);
 assert.ok(data.tables.vaccination_records.length >= 21);
 assert.doesNotMatch(JSON.stringify(data), /password_hash/);
+assert.deepEqual(data.tables.staff.map((row) => row.username), data.tables.staff.map((row) => String(row.staff_id).padStart(3, "0")));
+assert.equal(data.metadata.find((table) => table.name === "staff").fields.some((field) => field.name === "password"), false);
 
 function fakeStorage() {
   const values = new Map();
@@ -44,6 +46,10 @@ function fakeStorage() {
 
 const localStorage = fakeStorage();
 const sessionStorage = fakeStorage();
+const oldBrowserData = { version: 3, tables: structuredClone(data.tables) };
+oldBrowserData.tables.staff[0].username = "vax01";
+oldBrowserData.tables.staff[0].demo_password_digest = "old-demo-digest";
+localStorage.setItem("vaccination-pages-demo-v3", JSON.stringify(oldBrowserData));
 const window = {
   fetch: async (url) => {
     if (String(url).includes("demo_data.json")) return new Response(JSON.stringify(data), { status: 200 });
@@ -61,23 +67,28 @@ async function call(pathname, method = "GET", body = undefined) {
 
 (async () => {
   assert.equal((await call("/api/me")).status, 401);
-  const admin = await call("/api/login", "POST", { username: "admin", password: "AdminDemo2026!" });
+  const admin = await call("/api/login", "POST", { username: "011", password: "随便输入" });
   assert.equal(admin.status, 200);
   assert.equal(admin.body.user.role, "管理员");
+  assert.equal((await call("/api/login", "POST", { username: "011", password: "" })).status, 200);
+  assert.equal((await call("/api/login", "POST", { username: "999", password: "随便输入" })).status, 401);
+  assert.doesNotMatch(localStorage.getItem("vaccination-pages-demo-v3"), /demo_password_digest|vax01/);
   assert.equal((await call("/api/meta")).body.tables.length, 5);
   assert.equal((await call("/api/records/staff?page=1")).status, 200);
   assert.equal((await call("/api/records/vaccination_records", "POST", {})).status, 403);
 
   const newStaff = await call("/api/records/staff", "POST", {
-    username: "pagesvax", full_name: "网页演示接种员", role: "接种员", status: "启用", password: "PagesDemo2026!",
+    full_name: "网页演示接种员", role: "接种员", status: "启用",
   });
   assert.equal(newStaff.status, 201, JSON.stringify(newStaff.body));
-  assert.doesNotMatch(JSON.stringify(newStaff.body), /password/);
+  const newAccount = newStaff.body.record.username;
+  assert.equal(newAccount, String(newStaff.body.record.staff_id).padStart(3, "0"));
+  assert.equal((await call(`/api/records/staff/${newStaff.body.record.staff_id}`, "PATCH", { username: "999" })).status, 400);
   await call("/api/logout", "POST");
-  assert.equal((await call("/api/login", "POST", { username: "pagesvax", password: "PagesDemo2026!" })).status, 200);
+  assert.equal((await call("/api/login", "POST", { username: newAccount, password: "任意" })).status, 200);
   await call("/api/logout", "POST");
 
-  const vaccinator = await call("/api/login", "POST", { username: "vax01", password: "VaxDemo01!" });
+  const vaccinator = await call("/api/login", "POST", { username: "001", password: "任意" });
   assert.equal(vaccinator.status, 200);
   assert.equal((await call("/api/records/recipients", "POST", {})).status, 403);
   const body = { recipient_id: 1, vaccine_id: 3, site_id: 1, batch_no: "DEMO-PAGES-B1", vaccinated_at: "2026-12-08 19:00:00" };
@@ -90,8 +101,8 @@ async function call(pathname, method = "GET", body = undefined) {
   assert.ok((await call("/api/records/vaccination_records?q=DEMO-PAGES-B1&page=1")).body.total >= 1);
   const id = created.body.record.record_id;
   await call("/api/logout", "POST");
-  await call("/api/login", "POST", { username: "vax02", password: "VaxDemo02!" });
+  await call("/api/login", "POST", { username: "002", password: "任意" });
   assert.equal((await call(`/api/records/vaccination_records/${id}`, "PATCH", { batch_no: "FORGED" })).status, 403);
   assert.ok(localStorage.getItem("vaccination-pages-demo-v3"), "演示操作未保存到浏览器存储");
-  console.log("Pages 检查通过：页面与本地版一致；登录、权限、搜索、身份绑定和统计可在浏览器演示。");
+  console.log("Pages 检查通过：页面一致；编号账号、任意演示密码、旧浏览器数据迁移、权限、搜索和统计正常。");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
