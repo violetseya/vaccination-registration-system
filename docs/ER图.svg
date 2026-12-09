@@ -127,7 +127,7 @@
 <text x="1784" y="828" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
 <rect x="1322" y="840" width="466" height="34" rx="5" fill="#F2F7FB"/>
 <text x="1366" y="864" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">状态</text>
-<text x="1620" y="864" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">在岗状态</text>
+<text x="1620" y="864" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">账号状态</text>
 <text x="1784" y="864" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
 <rect x="680" y="365" width="490" height="381" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
 <path d="M698 365 H1152 Q1170 365 1170 383 V428 H680 V383 Q680 365 698 365" fill="#D27032"/>

@@ -828,7 +828,7 @@
         },
         {
           "name": "status",
-          "label": "状态",
+          "label": "账号状态",
           "kind": "text",
           "choices": [
             "启用",

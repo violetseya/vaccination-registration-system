@@ -42,7 +42,7 @@ const columns = {
   ],
   staff: [
     ["staff_id", "编号"], ["username", "登录账号"], ["full_name", "姓名"],
-    ["role", "角色"], ["status", "状态"],
+    ["role", "角色"], ["status", "账号状态"],
   ],
 };
 

@@ -75,6 +75,23 @@ class WebTests(unittest.TestCase):
             self.assertEqual(self.call("GET", "/api/health"),
                              (503, {"status": "unavailable", "error": "数据库不可读"}))
 
+    def test_disabled_staff_account_cannot_continue_work(self):
+        self.login("001", "任意内容")
+        vaccinator_cookie = self.cookie
+        self.cookie = ""
+        self.login("011", "任意内容")
+        admin_cookie = self.cookie
+        self.assertEqual(self.call("PATCH", "/api/records/staff/1", {"status": "停用"})[0], 200)
+        self.cookie = vaccinator_cookie
+        self.assertEqual(self.call("GET", "/api/me")[0], 401)
+        self.assertEqual(self.call("POST", "/api/records/vaccination_records", {})[0], 401)
+        self.cookie = ""
+        self.assertEqual(self.call("POST", "/api/login", {"username": "001", "password": "任意内容"})[0], 401)
+        self.cookie = admin_cookie
+        self.assertEqual(self.call("PATCH", "/api/records/staff/1", {"status": "启用"})[0], 200)
+        self.cookie = ""
+        self.assertEqual(self.call("POST", "/api/login", {"username": "001", "password": "任意内容"})[0], 200)
+
     def test_login_and_role_permissions(self):
         self.assertEqual(self.call("GET", "/")[0], 200)
         self.assertEqual(self.call("GET", "/vaccination_registration.sqlite")[0], 401)
