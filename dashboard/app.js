@@ -273,7 +273,7 @@ function renderTable(table) {
     recipients: "维护接种人身份与联系信息",
     vaccines: "维护疫苗产品和批准文号",
     vaccination_sites: "维护接种点位置及联络方式",
-    vaccination_records: "登记每一次实际接种及对应批号",
+    vaccination_records: "登记每一次实际接种及对应批号；仅本人可修改或删除，删除须从最后一剂开始",
     staff: "管理编号账号、角色和在岗状态",
   };
   root.innerHTML = `
@@ -299,11 +299,15 @@ function renderTableRows(table) {
   const tableHeaders = columns[table].map(([, title]) => `<th>${escapeHtml(title)}</th>`).join("");
   const body = rows.length ? rows.map((row) => {
     const id = row[spec.pk];
-    const cells = columns[table].map(([key]) => `<td>${cellHtml(key, row[key])}</td>`).join("");
-    return `<tr>${cells}<td><div class="cell-actions"><button type="button" class="text-button" data-action="detail" data-table="${table}" data-id="${id}">查看</button>${canEdit(table, row) ? `<button type="button" class="text-button" data-action="edit" data-table="${table}" data-id="${id}">编辑</button><button type="button" class="text-button danger" data-action="delete" data-table="${table}" data-id="${id}">删除</button>` : ""}</div></td></tr>`;
+    const cells = columns[table].map(([key]) => `<td title="${escapeHtml(row[key])}">${cellHtml(key, row[key])}</td>`).join("");
+    const readonlyNote = table === "vaccination_records" && !canEdit(table, row)
+      ? '<span class="cell-muted" title="只有登记这条记录的接种员可以编辑或删除">仅可查看</span>' : "";
+    return `<tr>${cells}<td><div class="cell-actions"><button type="button" class="text-button" data-action="detail" data-table="${table}" data-id="${id}">查看</button>${canEdit(table, row) ? `<button type="button" class="text-button" data-action="edit" data-table="${table}" data-id="${id}">编辑</button><button type="button" class="text-button danger" data-action="delete" data-table="${table}" data-id="${id}">删除</button>` : readonlyNote}</div></td></tr>`;
   }).join("") : `<tr><td colspan="${columns[table].length + 1}"><div class="empty-state"><strong>${state.search ? "没有匹配结果" : `暂无${escapeHtml(spec.label)}数据`}</strong>${state.search ? "换一个关键词再试。" : "可使用右上角按钮新增。"}</div></td></tr>`;
+  const recordColumns = table === "vaccination_records"
+    ? `<colgroup>${[6, 10, 13, 13, 7, 12, 15, 11, 13].map((width) => `<col style="width:${width}%">`).join("")}</colgroup>` : "";
   document.getElementById("table-content").innerHTML = `
-    <div class="table-scroll"><table class="data-table"><thead><tr>${tableHeaders}<th>操作</th></tr></thead><tbody>${body}</tbody></table></div>
+    <div class="table-scroll"><table class="data-table${table === "vaccination_records" ? " record-table" : ""}">${recordColumns}<thead><tr>${tableHeaders}<th>操作</th></tr></thead><tbody>${body}</tbody></table></div>
     <div class="pagination"><span>第 ${state.page} / ${pageCount} 页</span><div class="pagination-buttons"><button type="button" data-action="prev" ${state.page <= 1 ? "disabled" : ""}>上一页</button><button type="button" data-action="next" ${state.page >= pageCount ? "disabled" : ""}>下一页</button></div></div>
   `;
 }
