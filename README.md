@@ -4,7 +4,7 @@
 
 ## 启动与登录
 
-下载仓库 ZIP 或离线压缩包后，先解压，再确保电脑已安装 **Python 3.10 或更新版本**并已加入 PATH。在 Windows 中双击 `start_system.bat`，或在本目录执行 `python main.py`。本项目只使用 Python 标准库，不需要 `pip install`。浏览器会打开本地看板；服务只监听 `127.0.0.1`，关闭命令窗口或按 `Ctrl+C` 即停止。仓库 ZIP 首次启动时会从模拟数据在本机创建 `vaccination_registration.sqlite`；离线压缩包则带有构建时的 SQLite 快照。已有的本机数据库不会被覆盖，无需 Navicat。**仅双击 `dashboard/index.html` 无法运行**，因为登录、增删改查依赖本地 Python 后台。
+下载仓库 ZIP 或离线压缩包后，先**完整解压**，再确保电脑已安装 **Python 3.10 或更新版本**并已加入 PATH。在 Windows 文件资源管理器中双击 `start_system.bat`，或在本目录执行 `python main.py`。本项目只使用 Python 标准库，不需要 `pip install`。浏览器会打开本地看板；服务只监听 `127.0.0.1`，关闭命令窗口或按 `Ctrl+C` 即停止。如果浏览器没有自动打开，可将命令窗口里显示的本地地址复制到浏览器；若启动失败，窗口会显示错误，错误详情也写入同目录的 `startup_error.log`。仓库 ZIP 首次启动时会从模拟数据在本机创建 `vaccination_registration.sqlite`；离线压缩包则带有构建时的 SQLite 快照。已有的本机数据库不会被覆盖，无需 Navicat。**仅双击 `dashboard/index.html` 无法运行**，因为登录、增删改查依赖本地 Python 后台。
 
 GitHub Pages 的 `docs/` 使用与本地版相同的看板页面、样式和交互，可用演示账号登录，展示搜索、增删改查和统计。Pages 无法运行 Python 与 SQLite，因此在线操作只修改**当前浏览器的演示数据**，不会同步到其他人或本地数据库，也不能用来保存真实接种信息。完整 SQLite 功能须在本地运行。公开的初始演示数据由 `build_pages_demo.py` 生成；脚本会拒绝导出非模拟数据，避免误公开真实资料。
 

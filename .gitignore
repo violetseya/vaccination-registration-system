@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 backups/
 release/
+startup_error.log
 vaccination_registration.sqlite
 vaccination_*test*.sqlite
 vaccination_registration_migrating.sqlite
