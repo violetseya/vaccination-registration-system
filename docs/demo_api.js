@@ -5,7 +5,7 @@
 
   const originalFetch = window.fetch.bind(window);
   const DATA_KEY = "vaccination-pages-demo-v3";
-  const SESSION_KEY = "vaccination-pages-session-v3";
+  const SESSION_KEY = "vaccination-pages-session-v4";
   const TABLES = ["recipients", "vaccines", "vaccination_sites", "staff", "vaccination_records"];
   const PK = { recipients: "recipient_id", vaccines: "vaccine_id", vaccination_sites: "site_id", staff: "staff_id", vaccination_records: "record_id" };
   let initialPromise;
