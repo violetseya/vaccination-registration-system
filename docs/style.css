@@ -55,7 +55,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .login-card small { color: #8192a1; font-size: 12px; line-height: 1.5; }
 .login-error { color: #b3453c; font-size: 13px; min-height: 17px; }
 .identity-field { min-height: 52px; display: flex; gap: 8px; align-items: center; padding: 0 13px; border: 1px solid #cae5df; border-radius: 10px; color: #176f65; background: #f1faf7; font-weight: 700; }
-.identity-field span { font-size: 12px; margin-left: auto; color: #509489; }
 .connection-status { color: #187b67; background: #eaf8f3; border: 1px solid #d5eee4; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .connection-status:hover { background: #d9f1e8; }
 .connection-status i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; vertical-align: 1px; background: #2dbb91; border-radius: 50%; }

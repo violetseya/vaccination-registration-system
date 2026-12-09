@@ -238,10 +238,10 @@ function renderOverview(overview, stats) {
   const recent = overview.recent_records;
   root.innerHTML = `
     <section class="hero">
-      <div class="hero-copy"><div class="eyebrow">IMMUNIZATION WORKSPACE</div><h1>接种工作台</h1><p>集中查看接种登记情况，管理接种人、疫苗、接种点与每一次接种记录。</p></div>
+      <div class="hero-copy"><div class="eyebrow">IMMUNIZATION WORKSPACE</div><h1>接种工作台</h1></div>
       <div class="hero-actions">${canAdd("vaccination_records") ? '<button type="button" class="button button-light" data-action="add" data-table="vaccination_records">新增接种记录</button>' : '<button type="button" class="button button-light" data-view="vaccination_records">查看接种记录</button>'}<button type="button" class="button button-outline" data-view="statistics">查看统计汇总</button></div>
     </section>
-    <section class="panel record-shortcuts overview-shortcuts" aria-label="基础资料快捷入口"><div><strong>常用快捷入口</strong><p>按当前账号权限新增资料，也可进入管理页面。</p></div><div class="record-shortcut-actions"><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="recipients">＋ 新增接种人</button><button type="button" class="text-button" data-view="recipients" aria-label="管理接种人">管理</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccines">＋ 新增疫苗</button><button type="button" class="text-button" data-view="vaccines" aria-label="管理疫苗">管理</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccination_sites">＋ 新增接种点</button><button type="button" class="text-button" data-view="vaccination_sites" aria-label="管理接种点">管理</button></div></div></section>
+    <section class="panel record-shortcuts overview-shortcuts" aria-label="基础资料快捷入口"><div><strong>常用快捷入口</strong></div><div class="record-shortcut-actions"><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="recipients">＋ 新增接种人</button><button type="button" class="text-button" data-view="recipients" aria-label="管理接种人">管理</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccines">＋ 新增疫苗</button><button type="button" class="text-button" data-view="vaccines" aria-label="管理疫苗">管理</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccination_sites">＋ 新增接种点</button><button type="button" class="text-button" data-view="vaccination_sites" aria-label="管理接种点">管理</button></div></div></section>
     <section class="metrics" aria-label="数据库概况">
       ${metricCard("接种人数", c.recipients, "接种人档案", "blue", "person")}
       ${metricCard("疫苗种类", c.vaccines, "疫苗产品资料", "teal", "vaccine")}
@@ -249,12 +249,12 @@ function renderOverview(overview, stats) {
       ${metricCard("接种记录", c.vaccination_records, "已登记接种剂次", "orange", "record")}
     </section>
     <section class="section-grid">
-      <div class="panel"><div class="panel-header"><div class="panel-title"><h2>最近接种记录</h2><p>按接种时间展示最近 6 条登记</p></div><button type="button" class="text-button" data-view="vaccination_records">查看全部</button></div>
+      <div class="panel"><div class="panel-header"><div class="panel-title"><h2>最近接种记录</h2></div><button type="button" class="text-button" data-view="vaccination_records">查看全部</button></div>
         <div class="table-scroll"><table class="data-table"><thead><tr><th>接种人</th><th>疫苗</th><th>接种点</th><th>剂次</th><th>时间</th></tr></thead><tbody>
           ${recent.length ? recent.map((row) => `<tr><td class="cell-strong">${escapeHtml(row.recipient_name)}</td><td>${escapeHtml(row.vaccine_name)}</td><td>${escapeHtml(row.site_name)}</td><td><span class="dose-pill">第 ${row.dose_no} 剂</span></td><td class="cell-muted">${escapeHtml(row.vaccinated_at)}</td></tr>`).join("") : '<tr><td colspan="5" class="empty-state">暂无接种记录</td></tr>'}
         </tbody></table></div>
       </div>
-      <div class="panel"><div class="panel-header"><div class="panel-title"><h2>疫苗接种排行</h2><p>按已登记剂次数排序</p></div><button type="button" class="text-button" data-view="statistics">完整排行</button></div><div class="rank-list">${rankList(stats, 5)}</div></div>
+      <div class="panel"><div class="panel-header"><div class="panel-title"><h2>疫苗接种排行</h2></div><button type="button" class="text-button" data-view="statistics">完整排行</button></div><div class="rank-list">${rankList(stats, 5)}</div></div>
     </section>
   `;
   root.querySelectorAll('[data-action="quick-add"]').forEach((button) => { button.hidden = !canAdd(button.dataset.table); });
@@ -269,16 +269,9 @@ function cellHtml(key, value) {
 
 function renderTable(table) {
   const spec = state.meta[table];
-  const descriptions = {
-    recipients: "维护接种人身份与联系信息",
-    vaccines: "维护疫苗产品和批准文号",
-    vaccination_sites: "维护接种点位置及联络方式",
-    vaccination_records: "登记每一次实际接种及对应批号；仅本人可修改或删除，删除须从最后一剂开始",
-    staff: "管理编号账号、角色和在岗状态",
-  };
   root.innerHTML = `
-    <div class="section-heading"><div class="section-title"><div class="eyebrow">DATA MANAGEMENT</div><h1>${escapeHtml(spec.label)}管理</h1><p>${escapeHtml(descriptions[table])}</p></div><div class="section-actions"><button type="button" class="button button-outline" data-action="refresh">刷新列表</button>${canAdd(table) ? `<button type="button" class="button button-primary" data-action="add" data-table="${table}">新增${escapeHtml(spec.label)}</button>` : ""}</div></div>
-    ${table === "vaccination_records" ? `<section class="panel record-shortcuts" aria-label="登记所需资料快捷入口"><div><strong>登记所需资料</strong><p>接种员可补录接种人；疫苗和接种点由管理员维护。</p></div><div class="record-shortcut-actions"><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-view="recipients">接种人管理</button><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="recipients">＋ 新增接种人</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-view="vaccines">疫苗管理</button><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccines">＋ 新增疫苗</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-view="vaccination_sites">接种点管理</button><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccination_sites">＋ 新增接种点</button></div></div></section>` : ""}
+    <div class="section-heading"><div class="section-title"><div class="eyebrow">DATA MANAGEMENT</div><h1>${escapeHtml(spec.label)}管理</h1></div><div class="section-actions"><button type="button" class="button button-outline" data-action="refresh">刷新列表</button>${canAdd(table) ? `<button type="button" class="button button-primary" data-action="add" data-table="${table}">新增${escapeHtml(spec.label)}</button>` : ""}</div></div>
+    ${table === "vaccination_records" ? `<section class="panel record-shortcuts" aria-label="登记所需资料快捷入口"><div><strong>登记所需资料</strong></div><div class="record-shortcut-actions"><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-view="recipients">接种人管理</button><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="recipients">＋ 新增接种人</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-view="vaccines">疫苗管理</button><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccines">＋ 新增疫苗</button></div><div class="shortcut-pair"><button type="button" class="button button-outline button-small" data-view="vaccination_sites">接种点管理</button><button type="button" class="button button-outline button-small" data-action="quick-add" data-table="vaccination_sites">＋ 新增接种点</button></div></div></section>` : ""}
     <section class="panel data-panel"><div class="table-toolbar"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="table-search" type="search" value="${escapeHtml(state.search)}" placeholder="搜索当前数据表" aria-label="搜索${escapeHtml(spec.label)}" maxlength="80"></label><span class="toolbar-count" id="table-count"></span></div><div id="table-content"><div class="loading-state">正在查询数据…</div></div></section>
   `;
   root.querySelectorAll('[data-action="quick-add"]').forEach((button) => { button.hidden = !canAdd(button.dataset.table); });
@@ -317,15 +310,15 @@ function renderStatistics(rows) {
   const activeVaccines = rows.filter((row) => row.vaccination_count > 0).length;
   const maximum = Math.max(1, ...rows.map((row) => row.vaccination_count));
   root.innerHTML = `
-    <div class="section-heading"><div class="section-title"><div class="eyebrow">DATA INSIGHTS</div><h1>统计汇总</h1><p>后台实时汇总每种疫苗的接种情况</p></div><div class="section-actions"><button type="button" class="button button-outline" data-action="refresh">刷新统计</button></div></div>
+    <div class="section-heading"><div class="section-title"><div class="eyebrow">DATA INSIGHTS</div><h1>统计汇总</h1></div><div class="section-actions"><button type="button" class="button button-outline" data-action="refresh">刷新统计</button></div></div>
     <div class="stats-intro"><strong>统计口径：</strong>接种剂次数按接种记录逐条计数；接种人数按每种疫苗对应的接种人去重。所有疫苗都会显示，没有接种记录的疫苗计为 0。</div>
-    <section class="stats-grid"><div class="panel"><div class="panel-header"><div class="panel-title"><h2>疫苗接种剂次排行</h2><p>按剂次数从高到低排列</p></div></div><div class="stats-bars">
+    <section class="stats-grid"><div class="panel"><div class="panel-header"><div class="panel-title"><h2>疫苗接种剂次排行</h2></div></div><div class="stats-bars">
       ${rows.length ? rows.map((row, index) => {
         const percentage = Math.max(row.vaccination_count ? 6 : 0, Math.round(row.vaccination_count / maximum * 100));
         return `<div class="stats-item"><span class="rank-number">${index + 1}</span><span class="stats-name" title="${escapeHtml(row.vaccine_name)}">${escapeHtml(row.vaccine_name)}</span><div class="bar-track"><div class="bar-fill" style="--bar-width:${percentage}%"></div></div><strong class="stats-count">${row.vaccination_count} 次</strong></div>`;
       }).join("") : '<div class="empty-state"><strong>暂无疫苗数据</strong>请先录入疫苗信息。</div>'}
-    </div></div><div class="panel"><div class="panel-header"><div class="panel-title"><h2>汇总指标</h2><p>根据当前 SQLite 数据实时计算</p></div></div><div class="summary-box"><span>累计接种剂次</span><strong>${totalDoses}</strong></div><div class="summary-box"><span>有接种记录的疫苗</span><strong>${activeVaccines} / ${rows.length}</strong></div><div class="summary-box"><span>单种疫苗最多接种次数</span><strong>${Math.max(0, ...rows.map((row) => row.vaccination_count))}</strong></div></div></section>
-    <section class="panel data-panel"><div class="panel-header"><div class="panel-title"><h2>完整明细</h2><p>剂次数和去重后的接种人数</p></div></div><div class="table-toolbar"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="stats-search" type="search" placeholder="搜索疫苗名称" aria-label="搜索疫苗统计明细"></label><span class="toolbar-count" id="stats-count"></span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>排名</th><th>疫苗名称</th><th>接种剂次数</th><th>接种人数</th></tr></thead><tbody id="stats-detail-body"></tbody></table></div></section>
+    </div></div><div class="panel"><div class="panel-header"><div class="panel-title"><h2>汇总指标</h2></div></div><div class="summary-box"><span>累计接种剂次</span><strong>${totalDoses}</strong></div><div class="summary-box"><span>有接种记录的疫苗</span><strong>${activeVaccines} / ${rows.length}</strong></div><div class="summary-box"><span>单种疫苗最多接种次数</span><strong>${Math.max(0, ...rows.map((row) => row.vaccination_count))}</strong></div></div></section>
+    <section class="panel data-panel"><div class="panel-header"><div class="panel-title"><h2>完整明细</h2></div></div><div class="table-toolbar"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="stats-search" type="search" placeholder="搜索疫苗名称" aria-label="搜索疫苗统计明细"></label><span class="toolbar-count" id="stats-count"></span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>排名</th><th>疫苗名称</th><th>接种剂次数</th><th>接种人数</th></tr></thead><tbody id="stats-detail-body"></tbody></table></div></section>
   `;
   const search = document.getElementById("stats-search");
   function renderDetails() {
@@ -428,7 +421,7 @@ function fieldMarkup(table, field, record) {
   }
   if (table === "vaccination_records" && field.name === "vaccinator_id") {
     const name = record.vaccinator_name || state.user.full_name;
-    return `<div class="form-field"><label>接种人员</label><div class="identity-field">${escapeHtml(name)} · ${escapeHtml(record.vaccinator_id || state.user.staff_id)} <span>演示账号关联</span></div><div class="form-help">记录关联当前账号，不能手动改名；演示登录不验证本人身份</div></div>`;
+    return `<div class="form-field"><label>接种人员</label><div class="identity-field">${escapeHtml(name)} · ${escapeHtml(record.vaccinator_id || state.user.staff_id)}</div></div>`;
   }
   if (table === "vaccination_records" && fkLookups[field.name]) {
     const key = { recipient_id: "recipient", vaccine_id: "vaccine", site_id: "site" }[field.name];
