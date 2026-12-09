@@ -377,6 +377,7 @@ def main() -> None:
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_port}/"
     print(f"疫苗接种登记看板已启动：{url}", flush=True)
+    print(f"当前 SQLite 数据库：{options.db.resolve()}", flush=True)
     print("关闭此窗口或按 Ctrl+C 可停止服务。", flush=True)
     if not options.no_browser:
         webbrowser.open(url)

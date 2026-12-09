@@ -4,7 +4,7 @@
 
 ## 启动与登录
 
-下载仓库 ZIP 或离线压缩包后，先**完整解压**，再确保电脑已安装 **Python 3.10 或更新版本**并已加入 PATH。在 Windows 文件资源管理器中双击 `start_system.bat`，或在本目录执行 `python main.py`。本项目只使用 Python 标准库，不需要 `pip install`。浏览器会打开本地看板；服务只监听 `127.0.0.1`，关闭命令窗口或按 `Ctrl+C` 即停止。如果浏览器没有自动打开，可将命令窗口里显示的本地地址复制到浏览器；若启动失败，窗口会显示错误，错误详情也写入同目录的 `startup_error.log`。仓库 ZIP 首次启动时会从模拟数据在本机创建 `vaccination_registration.sqlite`；离线压缩包则带有构建时的 SQLite 快照。已有的本机数据库不会被覆盖，无需 Navicat。**仅双击 `dashboard/index.html` 无法运行**，因为登录、增删改查依赖本地 Python 后台。
+下载仓库 ZIP 或离线压缩包后，先**完整解压**，再确保电脑已安装 **Python 3.10 或更新版本**并已加入 PATH。在 Windows 文件资源管理器中双击 `start_system.bat`，或在本目录执行 `python main.py`。本项目只使用 Python 标准库，不需要 `pip install`。浏览器会打开本地看板；服务只监听 `127.0.0.1`，关闭命令窗口或按 `Ctrl+C` 即停止。命令窗口会显示当前 SQLite 文件的完整路径；如果浏览器没有自动打开，可将命令窗口里显示的本地地址复制到浏览器。若启动失败，窗口会显示错误，错误详情也写入同目录的 `startup_error.log`。仓库 ZIP 和离线压缩包均不携带 SQLite 文件；首次启动时会从模拟数据在解压文件夹内创建 `vaccination_registration.sqlite`。以后从同一文件夹启动，新增和修改的数据会保存在该文件中；已有数据库不会被启动程序覆盖。无需 Navicat。**仅双击 `dashboard/index.html` 无法运行**，因为登录、增删改查依赖本地 Python 后台。
 
 GitHub Pages 的 `docs/` 使用与本地版相同的看板页面、样式和交互，可用演示账号登录，展示搜索、增删改查和统计。Pages 无法运行 Python 与 SQLite，因此在线操作只修改**当前浏览器的演示数据**，不会同步到其他人或本地数据库，也不能用来保存真实接种信息。完整 SQLite 功能须在本地运行。公开的初始演示数据由 `build_pages_demo.py` 生成；脚本会拒绝导出非模拟数据，避免误公开真实资料。
 
@@ -12,7 +12,7 @@ GitHub Pages 的 `docs/` 使用与本地版相同的看板页面、样式和交�
 
 代码仓库：[violetseya/vaccination-registration-system](https://github.com/violetseya/vaccination-registration-system)。进入仓库点击 **Code → Download ZIP**，解压后按上面的启动步骤运行。公开仓库当前版本不包含 SQLite 文件；`initialize_demo_db.py` 会在首次本机启动时生成模拟数据库。
 
-发布到 GitHub 后，在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 `main`，目录选 `/docs`。发布成功后，Pages 地址通常为 `https://<GitHub 用户名>.github.io/<仓库名>/`。`python build_release.py` 会生成 `release/vaccination-registration-system-offline.zip`，可直接发给需要在自己电脑上运行完整系统的人。
+发布到 GitHub 后，在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 `main`，目录选 `/docs`。发布成功后，Pages 地址通常为 `https://<GitHub 用户名>.github.io/<仓库名>/`。`python build_release.py` 会生成 `release/vaccination-registration-system-offline.zip`，可直接发给需要在自己电脑上运行完整系统的人。升级版本时可将新包中的程序文件解压到原文件夹；新包不含 `vaccination_registration.sqlite`，不会覆盖原文件夹内的数据。若解压到新文件夹，系统会创建另一份初始数据库，两个文件夹的数据彼此独立。
 
 程序启动后先进入工作人员登录页；登录后通过左侧菜单选择总览、五张数据表的管理模块或统计汇总。账号按工作人员编号补足三位自动生成，不能手动填写或修改：
 
