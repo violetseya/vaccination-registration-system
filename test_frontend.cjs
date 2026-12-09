@@ -19,15 +19,13 @@ const document = {
 };
 const context = vm.createContext({ document, setTimeout, clearTimeout });
 vm.runInContext(logic, context);
-assert.match(fs.readFileSync(path.join(__dirname, "dashboard", "index.html"), "utf8"), /id="menu-screen"[\s\S]*data-start-view="vaccination_records"/);
-assert.match(source.trimEnd(), /showMenu\(\);$/);
-vm.runInContext(`showMenu()`, context);
-assert.equal(elements.get("menu-screen").hidden, false);
-assert.equal(elements.get("login-screen").hidden, true);
-vm.runInContext(`showLogin("", "vaccination_records")`, context);
-assert.equal(elements.get("menu-screen").hidden, true);
+const pageHtml = fs.readFileSync(path.join(__dirname, "dashboard", "index.html"), "utf8");
+assert.doesNotMatch(pageHtml, /id="menu-screen"/);
+assert.match(pageHtml, /class="side-nav"[\s\S]*data-view="vaccination_records"[\s\S]*data-view="statistics"/);
+assert.match(source, /navigate\(nav\.dataset\.view\)/);
+vm.runInContext(`showLogin()`, context);
 assert.equal(elements.get("login-screen").hidden, false);
-assert.match(elements.get("login-target").textContent, /接种记录/);
+assert.equal(root.hidden, true);
 vm.runInContext(`
   state.user = { staff_id: 1, full_name: "测试接种员", role: "接种员" };
   state.meta.vaccination_records = { pk: "record_id", label: "接种记录", fields: [] };
@@ -47,4 +45,4 @@ assert.doesNotMatch(identity, /name="vaccinator_id"/);
 const account = vm.runInContext(`fieldMarkup("staff", {name:"username",label:"登录账号",kind:"readonly",choices:[]}, {staff_id:9,username:"009"})`, context);
 assert.match(account, /009/);
 assert.doesNotMatch(account, /name="username"/);
-console.log("前台检查通过：启动先进入功能菜单；选定模块后登录，账号和接种员身份只读。");
+console.log("前台检查通过：先登录，再通过侧边栏进入模块；账号和接种员身份只读。");
