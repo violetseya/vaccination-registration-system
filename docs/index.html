@@ -75,17 +75,33 @@
     </div>
   </div>
   <div id="modal-host"></div>
+  <section id="menu-screen" class="menu-screen" aria-labelledby="menu-title" hidden>
+    <div class="menu-wrap">
+      <div class="menu-heading"><span class="menu-kicker">VACCINATION REGISTRY</span><h1 id="menu-title">系统功能菜单</h1><p>请选择要进入的模块，再使用工作人员编号进入看板。</p></div>
+      <div class="menu-grid" aria-label="功能选择">
+        <button type="button" class="menu-option" data-start-view="overview"><span class="menu-number">0</span><strong>总览看板</strong><small>查看系统概况与快捷入口</small><span class="menu-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="menu-option" data-start-view="recipients"><span class="menu-number">1</span><strong>接种人管理</strong><small>新增、查询、修改、删除</small><span class="menu-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="menu-option" data-start-view="vaccines"><span class="menu-number">2</span><strong>疫苗管理</strong><small>新增、查询、修改、删除</small><span class="menu-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="menu-option" data-start-view="vaccination_sites"><span class="menu-number">3</span><strong>接种点管理</strong><small>新增、查询、修改、删除</small><span class="menu-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="menu-option" data-start-view="vaccination_records"><span class="menu-number">4</span><strong>接种记录</strong><small>新增、查询、修改、删除</small><span class="menu-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="menu-option" data-start-view="staff"><span class="menu-number">5</span><strong>工作人员管理</strong><small>账号维护 · 管理员 011</small><span class="menu-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="menu-option" data-start-view="statistics"><span class="menu-number">6</span><strong>统计汇总</strong><small>按疫苗汇总接种数据</small><span class="menu-arrow" aria-hidden="true">→</span></button>
+      </div>
+      <p class="menu-note">课程演示系统 · 请选择模块开始操作</p>
+    </div>
+  </section>
   <div id="login-screen" class="login-screen" hidden>
     <form id="login-form" class="login-card">
       <div class="login-mark" aria-hidden="true">＋</div>
       <h1>工作人员登录</h1>
-      <p>课程演示登录：账号按工作人员编号生成，密码任意输入；无法核验本人身份。</p>
+      <p id="login-target">选择模块后使用编号账号进入；演示密码任意输入。</p>
       <label for="login-username">登录账号</label>
       <input id="login-username" name="username" inputmode="numeric" pattern="[0-9]{3,}" placeholder="如 001" autocomplete="username" required>
       <label for="login-password">演示密码（任意输入）</label>
       <input id="login-password" name="password" type="password" autocomplete="off">
       <div id="login-error" class="login-error" role="alert"></div>
       <button class="button button-primary" type="submit" id="login-submit">登录系统</button>
+      <button class="menu-back" type="button" id="menu-back">← 返回功能菜单</button>
       <small>课程演示账号见仓库 README.md；数据仅保存在此浏览器，请勿输入真实个人信息。</small>
     </form>
   </div>

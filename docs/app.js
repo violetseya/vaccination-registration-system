@@ -17,8 +17,11 @@ const toast = document.getElementById("toast");
 const breadcrumb = document.getElementById("breadcrumb-current");
 const connectionStatus = document.getElementById("connection-status");
 const appShell = document.querySelector(".app-shell");
+const menuScreen = document.getElementById("menu-screen");
 const loginScreen = document.getElementById("login-screen");
 const loginError = document.getElementById("login-error");
+const menuLabels = { overview: "总览看板", recipients: "接种人管理", vaccines: "疫苗管理", vaccination_sites: "接种点管理", vaccination_records: "接种记录", staff: "工作人员管理", statistics: "统计汇总" };
+let requestedView = "overview";
 
 const columns = {
   recipients: [
@@ -69,18 +72,31 @@ async function request(path, options = {}) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 401 && path !== "/api/login" && path !== "/api/me") showLogin("登录已失效，请重新登录");
+    if (response.status === 401 && path !== "/api/login" && path !== "/api/me") { requestedView = state.view; showLogin("登录已失效，请重新登录"); }
     throw new Error(payload.error || `请求失败（${response.status}）`);
   }
   return payload;
 }
 
-function showLogin(message = "") {
+function showMenu() {
+  state.user = null;
+  ++state.navigationToken;
+  closeModal();
+  requestedView = "overview";
+  appShell.hidden = true;
+  loginScreen.hidden = true;
+  menuScreen.hidden = false;
+}
+
+function showLogin(message = "", view = requestedView) {
+  requestedView = menuLabels[view] ? view : "overview";
   state.user = null;
   ++state.navigationToken;
   closeModal();
   appShell.hidden = true;
+  menuScreen.hidden = true;
   loginScreen.hidden = false;
+  document.getElementById("login-target").textContent = `准备进入${menuLabels[requestedView]}。账号按工作人员编号生成，演示密码可任意输入。`;
   loginError.textContent = message;
   document.getElementById("login-password").value = "";
   document.getElementById("login-username").focus();
@@ -92,9 +108,13 @@ async function enterDashboard(user) {
   state.meta = Object.fromEntries(payload.tables.map((table) => [table.name, table]));
   document.getElementById("staff-nav").hidden = user.role !== "管理员";
   document.getElementById("current-user").textContent = `${user.full_name} · ${user.role}`;
+  menuScreen.hidden = true;
   loginScreen.hidden = true;
   appShell.hidden = false;
-  await navigate("overview");
+  const target = requestedView === "staff" && user.role !== "管理员" ? "overview" : requestedView;
+  await navigate(target);
+  if (target !== requestedView) notify("工作人员管理仅管理员可进入", true);
+  requestedView = target;
 }
 
 function canAdd(table) {
@@ -957,6 +977,10 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.getElementById("refresh-button").addEventListener("click", () => navigate(state.view));
+document.querySelectorAll("[data-start-view]").forEach((button) => {
+  button.addEventListener("click", () => showLogin("", button.dataset.startView));
+});
+document.getElementById("menu-back").addEventListener("click", showMenu);
 document.getElementById("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = document.getElementById("login-submit");
@@ -978,14 +1002,7 @@ document.getElementById("login-form").addEventListener("submit", async (event) =
 });
 document.getElementById("logout-button").addEventListener("click", async () => {
   try { await request("/api/logout", { method: "POST" }); }
-  finally { showLogin(); }
+  finally { showMenu(); }
 });
 
-(async function initialize() {
-  try {
-    const payload = await request("/api/me");
-    await enterDashboard(payload.user);
-  } catch (error) {
-    showLogin();
-  }
-})();
+showMenu();

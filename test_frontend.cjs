@@ -7,17 +7,27 @@ const vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "dashboard", "app.js"), "utf8");
 const logic = source.split('document.addEventListener("click"')[0];
 const elements = new Map();
-const root = { innerHTML: "", querySelectorAll: () => [] };
+const root = { innerHTML: "", querySelectorAll: () => [], hidden: true };
 const document = {
+  body: { style: {} },
   getElementById(id) {
     if (id === "main-content") return root;
-    if (!elements.has(id)) elements.set(id, { innerHTML: "", textContent: "" });
+    if (!elements.has(id)) elements.set(id, { innerHTML: "", textContent: "", hidden: true, value: "", focus() {}, querySelector: () => ({ focus() {} }) });
     return elements.get(id);
   },
   querySelector: () => root,
 };
 const context = vm.createContext({ document, setTimeout, clearTimeout });
 vm.runInContext(logic, context);
+assert.match(fs.readFileSync(path.join(__dirname, "dashboard", "index.html"), "utf8"), /id="menu-screen"[\s\S]*data-start-view="vaccination_records"/);
+assert.match(source.trimEnd(), /showMenu\(\);$/);
+vm.runInContext(`showMenu()`, context);
+assert.equal(elements.get("menu-screen").hidden, false);
+assert.equal(elements.get("login-screen").hidden, true);
+vm.runInContext(`showLogin("", "vaccination_records")`, context);
+assert.equal(elements.get("menu-screen").hidden, true);
+assert.equal(elements.get("login-screen").hidden, false);
+assert.match(elements.get("login-target").textContent, /接种记录/);
 vm.runInContext(`
   state.user = { staff_id: 1, full_name: "测试接种员", role: "接种员" };
   state.meta.vaccination_records = { pk: "record_id", label: "接种记录", fields: [] };
@@ -37,4 +47,4 @@ assert.doesNotMatch(identity, /name="vaccinator_id"/);
 const account = vm.runInContext(`fieldMarkup("staff", {name:"username",label:"登录账号",kind:"readonly",choices:[]}, {staff_id:9,username:"009"})`, context);
 assert.match(account, /009/);
 assert.doesNotMatch(account, /name="username"/);
-console.log("前台检查通过：接种员身份只读、工作人员账号只读，其他接种员的记录无编辑按钮。");
+console.log("前台检查通过：启动先进入功能菜单；选定模块后登录，账号和接种员身份只读。");
