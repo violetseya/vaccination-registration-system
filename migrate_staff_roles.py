@@ -10,7 +10,25 @@ from pathlib import Path
 from backend import DEFAULT_DB
 
 
-ROOT = Path(__file__).resolve().parent
+LEGACY_STAFF_TABLE = '''CREATE TABLE "工作人员_new" (
+    staff_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE CHECK (username = printf('%03d', staff_id)),
+    full_name TEXT NOT NULL CHECK (length(trim(full_name)) > 0),
+    role TEXT NOT NULL CHECK (role IN ('管理员', '接种员')),
+    status TEXT NOT NULL DEFAULT '启用' CHECK (status IN ('启用', '停用'))
+)'''
+LEGACY_INSERT_TRIGGER = '''CREATE TRIGGER validate_vaccinator_insert BEFORE INSERT ON "接种记录"
+BEGIN
+    SELECT CASE WHEN NOT EXISTS (
+        SELECT 1 FROM "工作人员" WHERE staff_id = NEW.vaccinator_id
+          AND role = '接种员' AND status = '启用'
+    ) THEN RAISE(ABORT, '接种人员账号无效或未启用') END;
+END'''
+LEGACY_CHANGE_TRIGGER = '''CREATE TRIGGER validate_vaccinator_change BEFORE UPDATE OF vaccinator_id ON "接种记录"
+WHEN NEW.vaccinator_id <> OLD.vaccinator_id
+BEGIN
+    SELECT RAISE(ABORT, '接种人员身份不可更改');
+END'''
 
 
 def migrate_staff_roles(path: Path = DEFAULT_DB) -> Path | None:
@@ -35,17 +53,6 @@ def migrate_staff_roles(path: Path = DEFAULT_DB) -> Path | None:
         with closing(sqlite3.connect(backup)) as target:
             connection.backup(target)
 
-        schema = (ROOT / "schema.sql").read_text(encoding="utf-8")
-        table_sql = schema.split('CREATE TABLE "工作人员" (', 1)[1].split(
-            'CREATE TABLE "接种记录"', 1
-        )[0].strip()
-        table_sql = 'CREATE TABLE "工作人员_new" (' + table_sql
-        insert_trigger = 'CREATE TRIGGER validate_vaccinator_insert ' + schema.split(
-            'CREATE TRIGGER validate_vaccinator_insert ', 1
-        )[1].split('CREATE TRIGGER validate_vaccinator_change ', 1)[0].strip()
-        change_trigger = 'CREATE TRIGGER validate_vaccinator_change ' + schema.split(
-            'CREATE TRIGGER validate_vaccinator_change ', 1
-        )[1].split('COMMIT;', 1)[0].strip()
         prior_count = connection.execute('SELECT COUNT(*) FROM "工作人员"').fetchone()[0]
         seq_row = connection.execute(
             "SELECT seq FROM sqlite_sequence WHERE name = '工作人员'"
@@ -61,7 +68,7 @@ def migrate_staff_roles(path: Path = DEFAULT_DB) -> Path | None:
             ).fetchall()
             for (name,) in old_triggers:
                 connection.execute(f'DROP TRIGGER "{name.replace(chr(34), chr(34) * 2)}"')
-            connection.execute(table_sql)
+            connection.execute(LEGACY_STAFF_TABLE)
             connection.execute(
                 'INSERT INTO "工作人员_new" (staff_id, username, full_name, role, status) '
                 "SELECT staff_id, username, "
@@ -70,8 +77,8 @@ def migrate_staff_roles(path: Path = DEFAULT_DB) -> Path | None:
             )
             connection.execute('DROP TABLE "工作人员"')
             connection.execute('ALTER TABLE "工作人员_new" RENAME TO "工作人员"')
-            connection.execute(insert_trigger)
-            connection.execute(change_trigger)
+            connection.execute(LEGACY_INSERT_TRIGGER)
+            connection.execute(LEGACY_CHANGE_TRIGGER)
             if prior_sequence:
                 result = connection.execute(
                     "UPDATE sqlite_sequence SET seq = MAX(seq, ?) WHERE name = '工作人员'",

@@ -8,16 +8,15 @@ from datetime import datetime
 from pathlib import Path
 
 from backend import DEFAULT_DB
-
-
-ROOT = Path(__file__).resolve().parent
+from migrate_staff_roles import LEGACY_INSERT_TRIGGER, LEGACY_STAFF_TABLE
 
 
 def migrate_demo_accounts(path: Path = DEFAULT_DB) -> Path | None:
     path = Path(path).resolve()
     with closing(sqlite3.connect(path)) as connection:
         columns = [row[1] for row in connection.execute('PRAGMA table_info("工作人员")')]
-        if columns == ["staff_id", "username", "full_name", "role", "status"]:
+        if columns in (["staff_id", "username", "full_name", "role", "status"],
+                       ["工作人员ID", "登录账号", "姓名", "角色", "状态"]):
             return None
         if columns != ["staff_id", "username", "full_name", "role", "password_hash", "status"]:
             raise ValueError("工作人员表结构未知，无法自动迁移")
@@ -30,17 +29,11 @@ def migrate_demo_accounts(path: Path = DEFAULT_DB) -> Path | None:
         with closing(sqlite3.connect(backup)) as target:
             connection.backup(target)
 
-        source = (ROOT / "schema.sql").read_text(encoding="utf-8")
-        table_sql = source.split('CREATE TABLE "工作人员" (', 1)[1].split('CREATE TABLE "接种记录"', 1)[0]
-        table_sql = 'CREATE TABLE "工作人员_new" (' + table_sql.strip()
-        insert_trigger = 'CREATE TRIGGER validate_vaccinator_insert ' + source.split(
-            'CREATE TRIGGER validate_vaccinator_insert', 1
-        )[1].split('CREATE TRIGGER validate_vaccinator_change', 1)[0].strip()
         connection.execute("PRAGMA foreign_keys = OFF")
         try:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute("DROP TRIGGER validate_vaccinator_insert")
-            connection.execute(table_sql)
+            connection.execute(LEGACY_STAFF_TABLE)
             connection.execute(
                 'INSERT INTO "工作人员_new" (staff_id, username, full_name, role, status) '
                 "SELECT staff_id, printf('%03d', staff_id), "
@@ -49,7 +42,7 @@ def migrate_demo_accounts(path: Path = DEFAULT_DB) -> Path | None:
             )
             connection.execute('DROP TABLE "工作人员"')
             connection.execute('ALTER TABLE "工作人员_new" RENAME TO "工作人员"')
-            connection.execute(insert_trigger)
+            connection.execute(LEGACY_INSERT_TRIGGER)
             if connection.execute("PRAGMA foreign_key_check").fetchall():
                 raise ValueError("迁移后外键检查未通过")
             if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":

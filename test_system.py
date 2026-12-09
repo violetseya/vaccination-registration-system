@@ -6,8 +6,10 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from backend import DEFAULT_DB, DataError, Database
-from migrate_staff_roles import migrate_staff_roles
+from backend import DB_COLUMNS, DB_TABLES, DEFAULT_DB, DataError, Database
+from initialize_demo_db import initialize_demo_db
+from migrate_chinese_columns import migrate_chinese_columns
+from migrate_staff_roles import LEGACY_CHANGE_TRIGGER, LEGACY_INSERT_TRIGGER, LEGACY_STAFF_TABLE, migrate_staff_roles
 
 
 class SystemTests(unittest.TestCase):
@@ -76,42 +78,57 @@ class SystemTests(unittest.TestCase):
             self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
             self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
 
-    def test_legacy_role_migration_preserves_staff_and_record(self):
-        schema = (Path(__file__).resolve().parent / "schema.sql").read_text(encoding="utf-8")
-        old_schema = schema.replace("role IN ('管理员', '接种员')",
-                                    "role IN ('管理员', '登记员', '接种员')")
-        with tempfile.TemporaryDirectory(prefix="vaccination_role_test_") as directory:
-            path = Path(directory) / "legacy.sqlite"
+    def test_fresh_database_uses_chinese_columns(self):
+        with tempfile.TemporaryDirectory(prefix="vaccination_fresh_test_") as directory:
+            path = Path(directory) / "fresh.sqlite"
+            self.assertTrue(initialize_demo_db(path))
+            self.assertFalse(initialize_demo_db(path))
             with closing(sqlite3.connect(path)) as conn:
-                conn.executescript(old_schema)
-                conn.execute("PRAGMA foreign_keys = ON")
-                conn.executemany(
-                    'INSERT INTO "工作人员" (staff_id, username, full_name, role, status) '
-                    'VALUES (?, ?, ?, ?, ?)',
-                    [(1, "001", "测试接种员", "接种员", "启用"),
-                     (11, "011", "演示管理员", "管理员", "启用"),
-                     (12, "012", "演示登记员", "登记员", "启用")],
-                )
-                conn.execute('INSERT INTO "接种人" VALUES (1, "测试人", "其他证件", "DEMO-P", "2000-01-01", "女", "00000000001")')
-                conn.execute('INSERT INTO "疫苗" VALUES (1, "模拟疫苗", "模拟企业", "灭活", "DEMO-V", 2, "启用")')
-                conn.execute('INSERT INTO "接种点" VALUES (1, "模拟点", "模拟区", "模拟地址", "00000000002", "启用")')
-                conn.execute('INSERT INTO "接种记录" VALUES (1, 1, 1, 1, 1, "DEMO-B", "2026-01-01 10:00:00", 1)')
-                conn.commit()
-            backup = migrate_staff_roles(path)
-            self.assertTrue(backup.is_file())
-            self.assertIsNone(migrate_staff_roles(path))
-            with closing(sqlite3.connect(path)) as conn:
-                conn.execute("PRAGMA foreign_keys = ON")
-                self.assertEqual(conn.execute('SELECT username, full_name, role FROM "工作人员" WHERE staff_id=12').fetchone(),
-                                 ("012", "演示管理员02", "管理员"))
-                self.assertEqual(conn.execute('SELECT vaccinator_id FROM "接种记录"').fetchone()[0], 1)
+                for table, name in DB_TABLES.items():
+                    columns = [row[1] for row in conn.execute(f'PRAGMA table_info("{name}")')]
+                    self.assertEqual(columns, list(DB_COLUMNS[table].values()))
                 self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
-                with self.assertRaises(sqlite3.IntegrityError):
-                    conn.execute('INSERT INTO "工作人员" (staff_id,username,full_name,role,status) '
-                                 'VALUES (13,"013","旧角色","登记员","启用")')
-                with self.assertRaises(sqlite3.IntegrityError):
-                    conn.execute('INSERT INTO "接种记录" VALUES '
-                                 '(2,1,1,1,2,"DEMO-B2","2026-01-02 10:00:00",12)')
+            self.assertGreaterEqual(len(Database(path).list_records("vaccination_records")), 10)
+
+    def test_old_role_and_english_columns_migrate_without_losing_records(self):
+        with tempfile.TemporaryDirectory(prefix="vaccination_migration_test_") as directory:
+            path = Path(directory) / "legacy.sqlite"
+            with closing(sqlite3.connect(self.path)) as source, closing(sqlite3.connect(path)) as target:
+                source.backup(target)
+            with closing(sqlite3.connect(path)) as conn:
+                conn.execute("PRAGMA foreign_keys = OFF")
+                conn.execute("BEGIN IMMEDIATE")
+                for table, name in DB_TABLES.items():
+                    for old_name, new_name in DB_COLUMNS[table].items():
+                        conn.execute(f'ALTER TABLE "{name}" RENAME COLUMN "{new_name}" TO "{old_name}"')
+                conn.execute("DROP TRIGGER validate_vaccinator_insert")
+                conn.execute("DROP TRIGGER validate_vaccinator_change")
+                old_staff_table = LEGACY_STAFF_TABLE.replace('"工作人员_new"', '"工作人员_old"').replace(
+                    "('管理员', '接种员')", "('管理员', '登记员', '接种员')"
+                )
+                conn.execute(old_staff_table)
+                conn.execute(
+                    'INSERT INTO "工作人员_old" (staff_id,username,full_name,role,status) '
+                    'SELECT staff_id,username, '
+                    "CASE WHEN staff_id=12 THEN '演示登记员' ELSE full_name END, "
+                    "CASE WHEN staff_id=12 THEN '登记员' ELSE role END, status FROM \"工作人员\""
+                )
+                conn.execute('DROP TABLE "工作人员"')
+                conn.execute('ALTER TABLE "工作人员_old" RENAME TO "工作人员"')
+                conn.execute(LEGACY_INSERT_TRIGGER)
+                conn.execute(LEGACY_CHANGE_TRIGGER)
+                conn.commit()
+            self.assertTrue(migrate_staff_roles(path).is_file())
+            self.assertTrue(migrate_chinese_columns(path).is_file())
+            self.assertIsNone(migrate_chinese_columns(path))
+            with closing(sqlite3.connect(path)) as conn:
+                for table, name in DB_TABLES.items():
+                    columns = [row[1] for row in conn.execute(f'PRAGMA table_info("{name}")')]
+                    self.assertEqual(columns, list(DB_COLUMNS[table].values()))
+                self.assertEqual(conn.execute('SELECT "登录账号", "姓名", "角色" FROM "工作人员" WHERE "工作人员ID"=12').fetchone(),
+                                 ("012", "演示管理员02", "管理员"))
+                self.assertEqual(conn.execute('SELECT COUNT(*) FROM "接种记录"').fetchone()[0], 22)
+                self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
 
 
 if __name__ == "__main__":

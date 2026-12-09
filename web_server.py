@@ -342,6 +342,10 @@ def main() -> None:
         backup = migrate_staff_roles(options.db)
         if backup:
             print(f"已将登记员并入管理员，旧数据库备份：{backup}", flush=True)
+        from migrate_chinese_columns import migrate_chinese_columns
+        backup = migrate_chinese_columns(options.db)
+        if backup:
+            print(f"已升级为中文数据库字段，旧数据库备份：{backup}", flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", options.port), make_handler(Database(options.db)))
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_port}/"

@@ -19,10 +19,67 @@ DB_TABLES = {
     "staff": "工作人员",
     "vaccination_records": "接种记录",
 }
+DB_COLUMNS = {
+    "recipients": {
+        "recipient_id": "接种人ID", "full_name": "姓名", "document_type": "证件类型",
+        "document_no": "证件号码", "birth_date": "出生日期", "gender": "性别",
+        "contact_phone": "联系电话",
+    },
+    "vaccines": {
+        "vaccine_id": "疫苗ID", "vaccine_name": "疫苗名称", "manufacturer": "生产企业",
+        "vaccine_type": "疫苗类型", "approval_no": "批准文号",
+        "standard_doses": "标准剂次", "status": "状态",
+    },
+    "vaccination_sites": {
+        "site_id": "接种点ID", "site_name": "接种点名称", "district": "所属区县",
+        "address": "详细地址", "contact_phone": "联系电话", "status": "状态",
+    },
+    "staff": {
+        "staff_id": "工作人员ID", "username": "登录账号", "full_name": "姓名",
+        "role": "角色", "status": "状态",
+    },
+    "vaccination_records": {
+        "record_id": "接种记录ID", "recipient_id": "接种人ID", "vaccine_id": "疫苗ID",
+        "site_id": "接种点ID", "dose_no": "剂次", "batch_no": "疫苗批号",
+        "vaccinated_at": "接种时间", "vaccinator_id": "接种人员ID",
+    },
+}
 
 
 def physical(table: str) -> str:
     return f'"{DB_TABLES[table]}"'
+
+
+def db_column(table: str, field: str, alias: str = "") -> str:
+    prefix = f"{alias}." if alias else ""
+    return f'{prefix}"{DB_COLUMNS[table][field]}"'
+
+
+def db_selection(table: str, alias: str = "") -> str:
+    return ", ".join(
+        f'{db_column(table, field, alias)} AS "{field}"' for field in DB_COLUMNS[table]
+    )
+
+
+def record_joins() -> str:
+    return (
+        f' FROM "接种记录" AS r '
+        f'JOIN "接种人" AS p ON {db_column("recipients", "recipient_id", "p")} = {db_column("vaccination_records", "recipient_id", "r")} '
+        f'JOIN "疫苗" AS v ON {db_column("vaccines", "vaccine_id", "v")} = {db_column("vaccination_records", "vaccine_id", "r")} '
+        f'JOIN "接种点" AS s ON {db_column("vaccination_sites", "site_id", "s")} = {db_column("vaccination_records", "site_id", "r")} '
+        f'JOIN "工作人员" AS w ON {db_column("staff", "staff_id", "w")} = {db_column("vaccination_records", "vaccinator_id", "r")} '
+    )
+
+
+def record_detail_selection() -> str:
+    return ", ".join((
+        db_selection("vaccination_records", "r"),
+        f'{db_column("recipients", "full_name", "p")} AS "recipient_name"',
+        f'{db_column("recipients", "document_no", "p")} AS "recipient_document_no"',
+        f'{db_column("vaccines", "vaccine_name", "v")} AS "vaccine_name"',
+        f'{db_column("vaccination_sites", "site_name", "s")} AS "site_name"',
+        f'{db_column("staff", "full_name", "w")} AS "vaccinator_name"',
+    ))
 
 
 class DataError(Exception):
@@ -247,7 +304,7 @@ class Database:
                     ("工作人员",),
                 ).fetchone()[0]
                 result = conn.execute(
-                    'INSERT INTO "工作人员" (staff_id, username, full_name, role, status) '
+                    'INSERT INTO "工作人员" ("工作人员ID", "登录账号", "姓名", "角色", "状态") '
                     'VALUES (?, ?, ?, ?, ?)',
                     (next_id, f"{next_id:03d}", values["full_name"], values["role"], values["status"]),
                 )
@@ -261,7 +318,7 @@ class Database:
         values = self._values(spec, raw, partial=False)
         columns = [field.name for field in spec.fields]
         placeholders = ", ".join("?" for _ in columns)
-        sql = f'INSERT INTO {physical(table)} ({", ".join(columns)}) VALUES ({placeholders})'
+        sql = f'INSERT INTO {physical(table)} ({", ".join(db_column(table, column) for column in columns)}) VALUES ({placeholders})'
         with self._connection(write=True) as conn:
             if table == "vaccination_records":
                 self._require_vaccinator(conn, values["vaccinator_id"])
@@ -276,9 +333,9 @@ class Database:
 
     def list_records(self, table: str) -> list[dict]:
         spec = table_spec(table)
-        selection = "staff_id, username, full_name, role, status" if table == "staff" else "*"
+        selection = db_selection(table)
         with self._connection() as conn:
-            rows = conn.execute(f'SELECT {selection} FROM {physical(table)} ORDER BY "{spec.pk}"').fetchall()
+            rows = conn.execute(f'SELECT {selection} FROM {physical(table)} ORDER BY {db_column(table, spec.pk)}').fetchall()
         return [dict(row) for row in rows]
 
     def list_records_page(self, table: str, keyword: str = "", page: object = 1,
@@ -293,25 +350,20 @@ class Database:
         if size > 100:
             raise DataError("每页最多显示 100 条记录")
         if table == "vaccination_records":
-            source = (
-                ' FROM "接种记录" AS r '
-                'JOIN "接种人" AS p ON p.recipient_id = r.recipient_id '
-                'JOIN "疫苗" AS v ON v.vaccine_id = r.vaccine_id '
-                'JOIN "接种点" AS s ON s.site_id = r.site_id '
-                'JOIN "工作人员" AS w ON w.staff_id = r.vaccinator_id '
-            )
-            selection = (
-                "r.*, p.full_name AS recipient_name, p.document_no AS recipient_document_no, "
-                "v.vaccine_name, s.site_name, w.full_name AS vaccinator_name"
-            )
-            searchable = [f'r."{field}"' for field in (spec.pk, *(item.name for item in spec.fields))]
-            searchable += ["p.full_name", "p.document_no", "v.vaccine_name", "s.site_name", "w.full_name"]
-            ordering = "r.vaccinated_at DESC, r.record_id DESC"
+            source = record_joins()
+            selection = record_detail_selection()
+            searchable = [db_column(table, field, "r") for field in (spec.pk, *(item.name for item in spec.fields))]
+            searchable += [db_column(t, f, a) for t, f, a in (
+                ("recipients", "full_name", "p"), ("recipients", "document_no", "p"),
+                ("vaccines", "vaccine_name", "v"), ("vaccination_sites", "site_name", "s"),
+                ("staff", "full_name", "w"),
+            )]
+            ordering = f'{db_column(table, "vaccinated_at", "r")} DESC, {db_column(table, "record_id", "r")} DESC'
         else:
             source = f' FROM {physical(table)} '
-            selection = "staff_id, username, full_name, role, status" if table == "staff" else "*"
-            searchable = [f'"{field}"' for field in (spec.pk, *(item.name for item in spec.fields))]
-            ordering = f'"{spec.pk}" ASC'
+            selection = db_selection(table)
+            searchable = [db_column(table, field) for field in (spec.pk, *(item.name for item in spec.fields))]
+            ordering = f'{db_column(table, spec.pk)} ASC'
         where = ""
         parameters: list[object] = []
         if term:
@@ -336,10 +388,10 @@ class Database:
     def get_record(self, table: str, record_id: object) -> dict | None:
         spec = table_spec(table)
         key = positive_id(record_id, PK_LABELS[spec.pk])
-        selection = "staff_id, username, full_name, role, status" if table == "staff" else "*"
+        selection = db_selection(table)
         with self._connection() as conn:
             row = conn.execute(
-                f'SELECT {selection} FROM {physical(table)} WHERE "{spec.pk}" = ?', (key,)
+                f'SELECT {selection} FROM {physical(table)} WHERE {db_column(table, spec.pk)} = ?', (key,)
             ).fetchone()
         return dict(row) if row else None
 
@@ -354,7 +406,7 @@ class Database:
             values = self._values(spec, changes, partial=True)
         with self._connection(write=True) as conn:
             found = conn.execute(
-                f'SELECT * FROM {physical(table)} WHERE "{spec.pk}" = ?', (key,)
+                f'SELECT {db_selection(table)} FROM {physical(table)} WHERE {db_column(table, spec.pk)} = ?', (key,)
             ).fetchone()
             if not found:
                 return False
@@ -373,9 +425,9 @@ class Database:
                     raise DataError(f"此接种记录的剂次应为第 {expected} 剂，不能改为第 {values['dose_no']} 剂")
                 values["dose_no"] = expected
             columns = list(values)
-            assignments = ", ".join(f'"{column}" = ?' for column in columns)
+            assignments = ", ".join(f'{db_column(table, column)} = ?' for column in columns)
             conn.execute(
-                f'UPDATE {physical(table)} SET {assignments} WHERE "{spec.pk}" = ?',
+                f'UPDATE {physical(table)} SET {assignments} WHERE {db_column(table, spec.pk)} = ?',
                 [values[column] for column in columns] + [key],
             )
             return True
@@ -385,23 +437,23 @@ class Database:
         key = positive_id(record_id, PK_LABELS[spec.pk])
         with self._connection(write=True) as conn:
             if table == "staff":
-                staff = conn.execute('SELECT role, status FROM "工作人员" WHERE staff_id = ?', (key,)).fetchone()
+                staff = conn.execute('SELECT "角色" AS role, "状态" AS status FROM "工作人员" WHERE "工作人员ID" = ?', (key,)).fetchone()
                 if staff and staff["role"] == "管理员" and staff["status"] == "启用":
                     self._protect_last_admin(conn)
             if table == "vaccination_records":
                 row = conn.execute(
-                    'SELECT * FROM "接种记录" WHERE record_id = ?', (key,)
+                    f'SELECT {db_selection("vaccination_records")} FROM "接种记录" WHERE "接种记录ID" = ?', (key,)
                 ).fetchone()
                 if row is not None:
                     latest = conn.execute(
-                        'SELECT MAX(dose_no) FROM "接种记录" '
-                        "WHERE recipient_id = ? AND vaccine_id = ?",
+                        'SELECT MAX("剂次") FROM "接种记录" '
+                        'WHERE "接种人ID" = ? AND "疫苗ID" = ?',
                         (row["recipient_id"], row["vaccine_id"]),
                     ).fetchone()[0]
                     if row["dose_no"] != latest:
                         raise DataError("请先删除该接种人此疫苗的后续剂次，再删除这条记录")
             result = conn.execute(
-                f'DELETE FROM {physical(table)} WHERE "{spec.pk}" = ?', (key,)
+                f'DELETE FROM {physical(table)} WHERE {db_column(table, spec.pk)} = ?', (key,)
             )
             return result.rowcount > 0
 
@@ -409,20 +461,20 @@ class Database:
         """统计每种疫苗的接种剂次数及接种人数，包含零记录的疫苗。"""
         with self._connection() as conn:
             rows = conn.execute(
-                "SELECT v.vaccine_id, v.vaccine_name, "
-                "COUNT(r.record_id) AS vaccination_count, "
-                "COUNT(DISTINCT r.recipient_id) AS recipient_count "
+                'SELECT v."疫苗ID" AS vaccine_id, v."疫苗名称" AS vaccine_name, '
+                'COUNT(r."接种记录ID") AS vaccination_count, '
+                'COUNT(DISTINCT r."接种人ID") AS recipient_count '
                 'FROM "疫苗" AS v '
-                'LEFT JOIN "接种记录" AS r ON r.vaccine_id = v.vaccine_id '
-                "GROUP BY v.vaccine_id, v.vaccine_name "
-                "ORDER BY vaccination_count DESC, v.vaccine_id ASC"
+                'LEFT JOIN "接种记录" AS r ON r."疫苗ID" = v."疫苗ID" '
+                'GROUP BY v."疫苗ID", v."疫苗名称" '
+                'ORDER BY vaccination_count DESC, v."疫苗ID" ASC'
             ).fetchall()
         return [dict(row) for row in rows]
 
     @staticmethod
     def _protect_last_admin(conn: sqlite3.Connection) -> None:
         count = conn.execute(
-            'SELECT COUNT(*) FROM "工作人员" WHERE role = ? AND status = ?', ("管理员", "启用")
+            'SELECT COUNT(*) FROM "工作人员" WHERE "角色" = ? AND "状态" = ?', ("管理员", "启用")
         ).fetchone()[0]
         if count <= 1:
             raise DataError("至少需要保留一个启用的管理员账号")
@@ -430,7 +482,7 @@ class Database:
     @staticmethod
     def _require_vaccinator(conn: sqlite3.Connection, staff_id: int) -> None:
         row = conn.execute(
-            'SELECT role, status FROM "工作人员" WHERE staff_id = ?', (staff_id,)
+            'SELECT "角色" AS role, "状态" AS status FROM "工作人员" WHERE "工作人员ID" = ?', (staff_id,)
         ).fetchone()
         if row is None or row["role"] != "接种员" or row["status"] != "启用":
             raise DataError("只有启用的接种员账号可以确认接种记录")
@@ -441,8 +493,8 @@ class Database:
             return None
         with self._connection() as conn:
             row = conn.execute(
-                'SELECT staff_id, username, full_name, role, status FROM "工作人员" '
-                'WHERE username = ? AND status = ?', (name, "启用")
+                f'SELECT {db_selection("staff")} FROM "工作人员" '
+                'WHERE "登录账号" = ? AND "状态" = ?', (name, "启用")
             ).fetchone()
         if not row:
             return None
@@ -451,7 +503,7 @@ class Database:
     def staff_identity(self, staff_id: int) -> dict | None:
         with self._connection() as conn:
             row = conn.execute(
-                'SELECT staff_id, username, full_name, role, status FROM "工作人员" WHERE staff_id = ?',
+                f'SELECT {db_selection("staff")} FROM "工作人员" WHERE "工作人员ID" = ?',
                 (staff_id,),
             ).fetchone()
         return dict(row) if row and row["status"] == "启用" else None
@@ -459,7 +511,7 @@ class Database:
     @staticmethod
     def _require_active(conn: sqlite3.Connection, table: str, key: int, label: str) -> None:
         pk = TABLES[table].pk
-        row = conn.execute(f'SELECT status FROM {physical(table)} WHERE "{pk}" = ?', (key,)).fetchone()
+        row = conn.execute(f'SELECT {db_column(table, "status")} AS status FROM {physical(table)} WHERE {db_column(table, pk)} = ?', (key,)).fetchone()
         if row is None:
             raise DataError(f"所选{label}不存在，请重新选择")
         if row["status"] != "启用":
@@ -469,11 +521,11 @@ class Database:
     def _next_dose(conn: sqlite3.Connection, recipient_id: int, vaccine_id: int) -> int:
         for table, key, label in (("recipients", recipient_id, "接种人"), ("vaccines", vaccine_id, "疫苗")):
             pk = TABLES[table].pk
-            if conn.execute(f'SELECT 1 FROM {physical(table)} WHERE "{pk}" = ?', (key,)).fetchone() is None:
+            if conn.execute(f'SELECT 1 FROM {physical(table)} WHERE {db_column(table, pk)} = ?', (key,)).fetchone() is None:
                 raise DataError(f"所选{label}不存在，请重新选择")
         count, maximum = conn.execute(
-            'SELECT COUNT(*), COALESCE(MAX(dose_no), 0) FROM "接种记录" '
-            "WHERE recipient_id = ? AND vaccine_id = ?", (recipient_id, vaccine_id),
+            'SELECT COUNT(*), COALESCE(MAX("剂次"), 0) FROM "接种记录" '
+            'WHERE "接种人ID" = ? AND "疫苗ID" = ?', (recipient_id, vaccine_id),
         ).fetchone()
         if count != maximum:
             raise DataError("该接种人此疫苗的历史剂次不连续，请先核对已有记录")
@@ -484,7 +536,7 @@ class Database:
         if recipient_id == current["recipient_id"] and vaccine_id == current["vaccine_id"]:
             return current["dose_no"]
         latest = conn.execute(
-            'SELECT MAX(dose_no) FROM "接种记录" WHERE recipient_id = ? AND vaccine_id = ?',
+            'SELECT MAX("剂次") FROM "接种记录" WHERE "接种人ID" = ? AND "疫苗ID" = ?',
             (current["recipient_id"], current["vaccine_id"]),
         ).fetchone()[0]
         if current["dose_no"] != latest:
@@ -497,7 +549,7 @@ class Database:
         vaccine = positive_id(vaccine_id, "疫苗编号")
         with self._connection() as conn:
             vaccine_row = conn.execute(
-                'SELECT standard_doses, status FROM "疫苗" WHERE vaccine_id = ?', (vaccine,)
+                'SELECT "标准剂次" AS standard_doses, "状态" AS status FROM "疫苗" WHERE "疫苗ID" = ?', (vaccine,)
             ).fetchone()
             if vaccine_row is None:
                 raise DataError("所选疫苗不存在，请重新选择")
@@ -505,21 +557,21 @@ class Database:
                 dose_no = self._next_dose(conn, recipient, vaccine)
             else:
                 record = conn.execute(
-                    'SELECT * FROM "接种记录" WHERE record_id = ?',
+                    f'SELECT {db_selection("vaccination_records")} FROM "接种记录" WHERE "接种记录ID" = ?',
                     (positive_id(record_id, "记录编号"),),
                 ).fetchone()
                 if record is None:
                     raise DataError("找不到这条接种记录")
                 dose_no = self._dose_for_record(conn, record, recipient, vaccine)
             previous = conn.execute(
-                'SELECT vaccinated_at FROM "接种记录" '
-                "WHERE recipient_id = ? AND vaccine_id = ? AND dose_no < ? "
-                "ORDER BY dose_no DESC LIMIT 1", (recipient, vaccine, dose_no),
+                'SELECT "接种时间" AS vaccinated_at FROM "接种记录" '
+                'WHERE "接种人ID" = ? AND "疫苗ID" = ? AND "剂次" < ? '
+                'ORDER BY "剂次" DESC LIMIT 1', (recipient, vaccine, dose_no),
             ).fetchone()
             following = conn.execute(
-                'SELECT vaccinated_at FROM "接种记录" '
-                "WHERE recipient_id = ? AND vaccine_id = ? AND dose_no > ? "
-                "ORDER BY dose_no ASC LIMIT 1", (recipient, vaccine, dose_no),
+                'SELECT "接种时间" AS vaccinated_at FROM "接种记录" '
+                'WHERE "接种人ID" = ? AND "疫苗ID" = ? AND "剂次" > ? '
+                'ORDER BY "剂次" ASC LIMIT 1', (recipient, vaccine, dose_no),
             ).fetchone()
         return {
             "dose_no": dose_no, "previous_doses": dose_no - 1,
@@ -539,26 +591,28 @@ class Database:
         if len(term) > 80:
             raise DataError("搜索词不能超过 80 个字符")
         limit = max(1, min(limit, 50))
+        selection = db_selection(table)
+        pk_column = db_column(table, pk)
         if not term:
             with self._connection() as conn:
                 rows = conn.execute(
-                    f'SELECT * FROM {physical(table)} '
-                    f'{"WHERE status = ? " if active_only and table != "recipients" else ""}'
-                    f'ORDER BY "{pk}" ASC LIMIT ?',
+                    f'SELECT {selection} FROM {physical(table)} '
+                    f'{"WHERE " + db_column(table, "status") + " = ? " if active_only and table != "recipients" else ""}'
+                    f'ORDER BY {pk_column} ASC LIMIT ?',
                     (("启用", limit + 1) if active_only and table != "recipients" else (limit + 1,)),
                 ).fetchall()
             return {"results": [dict(row) for row in rows[:limit]], "has_more": len(rows) > limit}
         exact_id = int(term) if term.isascii() and term.isdecimal() and len(term) <= 18 else -1
-        filters = " OR ".join(f'instr(lower("{field}"), lower(?)) > 0' for field in fields)
-        active_filter = 'status = ? AND ' if active_only and table != "recipients" else ""
+        filters = " OR ".join(f'instr(lower({db_column(table, field)}), lower(?)) > 0' for field in fields)
+        active_filter = f'{db_column(table, "status")} = ? AND ' if active_only and table != "recipients" else ""
         active_parameters = ["启用"] if active_filter else []
         with self._connection() as conn:
             rows = conn.execute(
-                f'SELECT * FROM {physical(table)} WHERE {active_filter}({filters} OR "{pk}" = ?) '
-                f'ORDER BY CASE WHEN "{pk}" = ? THEN 0 '
-                f'WHEN lower("{label_field}") = lower(?) THEN 1 '
-                f'WHEN instr(lower("{label_field}"), lower(?)) = 1 THEN 2 '
-                f'ELSE 3 END, "{pk}" DESC LIMIT ?',
+                f'SELECT {selection} FROM {physical(table)} WHERE {active_filter}({filters} OR {pk_column} = ?) '
+                f'ORDER BY CASE WHEN {pk_column} = ? THEN 0 '
+                f'WHEN lower({db_column(table, label_field)}) = lower(?) THEN 1 '
+                f'WHEN instr(lower({db_column(table, label_field)}), lower(?)) = 1 THEN 2 '
+                f'ELSE 3 END, {pk_column} DESC LIMIT ?',
                 (*active_parameters, *([term] * len(fields)), exact_id,
                  exact_id, term, term, limit + 1),
             ).fetchall()
@@ -582,8 +636,9 @@ class Database:
         limit = max(1, min(limit, 50))
         with self._connection() as conn:
             rows = conn.execute(
-                f'SELECT DISTINCT "{field}" AS value FROM "接种记录" '
-                f'WHERE "{relation}" = ? AND instr(lower("{field}"), lower(?)) > 0 '
+                f'SELECT DISTINCT {db_column("vaccination_records", field)} AS value FROM "接种记录" '
+                f'WHERE {db_column("vaccination_records", relation)} = ? '
+                f'AND instr(lower({db_column("vaccination_records", field)}), lower(?)) > 0 '
                 f'ORDER BY value LIMIT ?', (key, term, limit + 1),
             ).fetchall()
         return {"results": [row["value"] for row in rows[:limit]], "has_more": len(rows) > limit}
@@ -592,14 +647,8 @@ class Database:
         """供看板列表展示的接种记录，附带三个外键指向的名称。"""
         with self._connection() as conn:
             rows = conn.execute(
-                "SELECT r.*, p.full_name AS recipient_name, p.document_no AS recipient_document_no, "
-                "v.vaccine_name, s.site_name, w.full_name AS vaccinator_name "
-                'FROM "接种记录" AS r '
-                'JOIN "接种人" AS p ON p.recipient_id = r.recipient_id '
-                'JOIN "疫苗" AS v ON v.vaccine_id = r.vaccine_id '
-                'JOIN "接种点" AS s ON s.site_id = r.site_id '
-                'JOIN "工作人员" AS w ON w.staff_id = r.vaccinator_id '
-                "ORDER BY r.vaccinated_at DESC, r.record_id DESC"
+                f'SELECT {record_detail_selection()}' + record_joins() +
+                'ORDER BY r."接种时间" DESC, r."接种记录ID" DESC'
             ).fetchall()
         return [dict(row) for row in rows]
 
@@ -608,14 +657,8 @@ class Database:
         key = positive_id(record_id, "记录编号")
         with self._connection() as conn:
             row = conn.execute(
-                "SELECT r.*, p.full_name AS recipient_name, p.document_no AS recipient_document_no, "
-                "v.vaccine_name, s.site_name, w.full_name AS vaccinator_name "
-                'FROM "接种记录" AS r '
-                'JOIN "接种人" AS p ON p.recipient_id = r.recipient_id '
-                'JOIN "疫苗" AS v ON v.vaccine_id = r.vaccine_id '
-                'JOIN "接种点" AS s ON s.site_id = r.site_id '
-                'JOIN "工作人员" AS w ON w.staff_id = r.vaccinator_id '
-                "WHERE r.record_id = ?",
+                f'SELECT {record_detail_selection()}' + record_joins() +
+                'WHERE r."接种记录ID" = ?',
                 (key,),
             ).fetchone()
         return dict(row) if row else None
@@ -628,12 +671,13 @@ class Database:
                 for table in TABLES
             }
             rows = conn.execute(
-                "SELECT r.record_id, r.dose_no, r.vaccinated_at, "
-                "p.full_name AS recipient_name, v.vaccine_name, s.site_name "
+                'SELECT r."接种记录ID" AS record_id, r."剂次" AS dose_no, '
+                'r."接种时间" AS vaccinated_at, p."姓名" AS recipient_name, '
+                'v."疫苗名称" AS vaccine_name, s."接种点名称" AS site_name '
                 'FROM "接种记录" AS r '
-                'JOIN "接种人" AS p ON p.recipient_id = r.recipient_id '
-                'JOIN "疫苗" AS v ON v.vaccine_id = r.vaccine_id '
-                'JOIN "接种点" AS s ON s.site_id = r.site_id '
-                "ORDER BY r.vaccinated_at DESC, r.record_id DESC LIMIT 6"
+                'JOIN "接种人" AS p ON p."接种人ID" = r."接种人ID" '
+                'JOIN "疫苗" AS v ON v."疫苗ID" = r."疫苗ID" '
+                'JOIN "接种点" AS s ON s."接种点ID" = r."接种点ID" '
+                'ORDER BY r."接种时间" DESC, r."接种记录ID" DESC LIMIT 6'
             ).fetchall()
         return {"counts": counts, "recent_records": [dict(row) for row in rows]}

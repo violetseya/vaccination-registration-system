@@ -9,7 +9,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from backend import DEFAULT_DB, DB_TABLES
+from backend import DEFAULT_DB, DB_COLUMNS, DB_TABLES
 
 
 ROOT = Path(__file__).resolve().parent
@@ -40,7 +40,7 @@ def initialize_demo_db(path: Path = DEFAULT_DB) -> bool:
                 for table, columns in COLUMNS.items():
                     rows = data[table]
                     placeholders = ", ".join("?" for _ in columns)
-                    names = ", ".join(f'"{column}"' for column in columns)
+                    names = ", ".join(f'"{DB_COLUMNS[table][column]}"' for column in columns)
                     sql = f'INSERT INTO "{DB_TABLES[table]}" ({names}) VALUES ({placeholders})'
                     values = []
                     for row in rows:

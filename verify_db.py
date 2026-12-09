@@ -13,24 +13,25 @@ with sqlite3.connect(DB) as conn:
     assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     assert not conn.execute("PRAGMA foreign_key_check").fetchall()
     assert conn.execute('SELECT count(*) FROM "接种记录" r '
-                        'JOIN "接种人" p ON p.recipient_id=r.recipient_id '
-                        'JOIN "疫苗" v ON v.vaccine_id=r.vaccine_id '
-                        'JOIN "接种点" s ON s.site_id=r.site_id '
-                        'JOIN "工作人员" w ON w.staff_id=r.vaccinator_id').fetchone()[0] == counts["接种记录"]
-    assert conn.execute('SELECT count(*) FROM "接种记录" r JOIN "工作人员" w ON w.staff_id=r.vaccinator_id WHERE w.role <> "接种员"').fetchone()[0] == 0
-    roles = {row[0] for row in conn.execute('SELECT DISTINCT role FROM "工作人员"')}
+                        'JOIN "接种人" p ON p."接种人ID"=r."接种人ID" '
+                        'JOIN "疫苗" v ON v."疫苗ID"=r."疫苗ID" '
+                        'JOIN "接种点" s ON s."接种点ID"=r."接种点ID" '
+                        'JOIN "工作人员" w ON w."工作人员ID"=r."接种人员ID"').fetchone()[0] == counts["接种记录"]
+    assert conn.execute('SELECT count(*) FROM "接种记录" r JOIN "工作人员" w '
+                        'ON w."工作人员ID"=r."接种人员ID" WHERE w."角色" <> ?', ("接种员",)).fetchone()[0] == 0
+    roles = {row[0] for row in conn.execute('SELECT DISTINCT "角色" FROM "工作人员"')}
     assert roles == {"管理员", "接种员"}, f"工作人员角色不正确：{roles}"
     staff_schema = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='工作人员'").fetchone()[0]
-    assert "role IN ('管理员', '接种员')" in staff_schema and "登记员" not in staff_schema
-    assert conn.execute('SELECT count(*) FROM "工作人员" WHERE username <> printf(\'%03d\', staff_id)').fetchone()[0] == 0
+    assert '"角色" IN (\'管理员\', \'接种员\')' in staff_schema and "登记员" not in staff_schema
+    assert conn.execute('SELECT count(*) FROM "工作人员" WHERE "登录账号" <> printf(\'%03d\', "工作人员ID")').fetchone()[0] == 0
     indexes = {row[1] for row in conn.execute('PRAGMA index_list("接种记录")') if row[2]}
     assert "idx_records_recipient_vaccine_dose" in indexes
     expected_unique = {
-        "接种人": {("document_type", "document_no")},
-        "疫苗": {("approval_no",)},
-        "接种点": {("site_name", "address")},
-        "工作人员": {("username",)},
-        "接种记录": {("recipient_id", "vaccine_id", "dose_no")},
+        "接种人": {("证件类型", "证件号码")},
+        "疫苗": {("批准文号",)},
+        "接种点": {("接种点名称", "详细地址")},
+        "工作人员": {("登录账号",)},
+        "接种记录": {("接种人ID", "疫苗ID", "剂次")},
     }
     for table, required in expected_unique.items():
         actual = {
@@ -56,24 +57,24 @@ with sqlite3.connect(DB) as conn:
     conn.execute("BEGIN")
     try:
         try:
-            conn.execute('INSERT INTO "接种记录" (recipient_id,vaccine_id,site_id,dose_no,batch_no,vaccinated_at,vaccinator_id) '
+            conn.execute('INSERT INTO "接种记录" ("接种人ID","疫苗ID","接种点ID","剂次","疫苗批号","接种时间","接种人员ID") '
                          'VALUES (999999,1,1,1,"TEST","2026-12-08 10:00:00",1)')
             raise AssertionError("无效接种人外键未被拒绝")
         except sqlite3.IntegrityError:
             pass
         try:
-            conn.execute('INSERT INTO "工作人员" (staff_id, username, full_name, role, status) '
+            conn.execute('INSERT INTO "工作人员" ("工作人员ID", "登录账号", "姓名", "角色", "状态") '
                          'VALUES (999999, "999999", "测试人员", "登记员", "启用")')
             raise AssertionError("旧登记员角色未被数据库拒绝")
         except sqlite3.IntegrityError:
             pass
         try:
-            conn.execute('DELETE FROM "工作人员" WHERE staff_id=(SELECT vaccinator_id FROM "接种记录" LIMIT 1)')
+            conn.execute('DELETE FROM "工作人员" WHERE "工作人员ID"=(SELECT "接种人员ID" FROM "接种记录" LIMIT 1)')
             raise AssertionError("有接种记录的工作人员被删除")
         except sqlite3.IntegrityError:
             pass
         try:
-            conn.execute('INSERT INTO "工作人员" (staff_id, username, full_name, role, status) '
+            conn.execute('INSERT INTO "工作人员" ("工作人员ID", "登录账号", "姓名", "角色", "状态") '
                          'VALUES (999999, "wrong", "测试人员", "接种员", "启用")')
             raise AssertionError("工作人员账号与编号不一致时未被拒绝")
         except sqlite3.IntegrityError:
