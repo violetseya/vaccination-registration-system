@@ -100,7 +100,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return user["role"] == "管理员"
         if table == "vaccination_records":
             return user["role"] == "接种员"
-        return user["role"] in ("管理员", "登记员")
+        if table == "recipients":
+            return user["role"] in ("管理员", "接种员")
+        return user["role"] == "管理员"
 
     def _same_origin(self) -> bool:
         port = self.server.server_port
@@ -336,6 +338,10 @@ def main() -> None:
         backup = migrate_demo_accounts(options.db)
         if backup:
             print(f"已升级为编号演示账号，旧数据库备份：{backup}", flush=True)
+        from migrate_staff_roles import migrate_staff_roles
+        backup = migrate_staff_roles(options.db)
+        if backup:
+            print(f"已将登记员并入管理员，旧数据库备份：{backup}", flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", options.port), make_handler(Database(options.db)))
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_port}/"

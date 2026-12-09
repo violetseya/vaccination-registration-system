@@ -123,7 +123,7 @@
 <text x="1620" y="792" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">姓名</text>
 <text x="1784" y="792" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
 <text x="1366" y="828" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">role</text>
-<text x="1620" y="828" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">角色</text>
+<text x="1620" y="828" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">管理员/接种员</text>
 <text x="1784" y="828" text-anchor="end" font-size="12" fill="#6F8296">TEXT</text>
 <rect x="1322" y="840" width="466" height="34" rx="5" fill="#F2F7FB"/>
 <text x="1366" y="864" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">status</text>

@@ -33,7 +33,7 @@ def migrate_demo_accounts(path: Path = DEFAULT_DB) -> Path | None:
         source = (ROOT / "schema.sql").read_text(encoding="utf-8")
         table_sql = source.split('CREATE TABLE "工作人员" (', 1)[1].split('CREATE TABLE "接种记录"', 1)[0]
         table_sql = 'CREATE TABLE "工作人员_new" (' + table_sql.strip()
-        insert_trigger = 'CREATE TRIGGER validate_vaccinator_insert' + source.split(
+        insert_trigger = 'CREATE TRIGGER validate_vaccinator_insert ' + source.split(
             'CREATE TRIGGER validate_vaccinator_insert', 1
         )[1].split('CREATE TRIGGER validate_vaccinator_change', 1)[0].strip()
         connection.execute("PRAGMA foreign_keys = OFF")
@@ -43,7 +43,9 @@ def migrate_demo_accounts(path: Path = DEFAULT_DB) -> Path | None:
             connection.execute(table_sql)
             connection.execute(
                 'INSERT INTO "工作人员_new" (staff_id, username, full_name, role, status) '
-                'SELECT staff_id, printf(\'%03d\', staff_id), full_name, role, status FROM "工作人员"'
+                "SELECT staff_id, printf('%03d', staff_id), "
+                "CASE WHEN staff_id = 12 AND full_name = '演示登记员' THEN '演示管理员02' ELSE full_name END, "
+                "CASE WHEN role = '登记员' THEN '管理员' ELSE role END, status FROM \"工作人员\""
             )
             connection.execute('DROP TABLE "工作人员"')
             connection.execute('ALTER TABLE "工作人员_new" RENAME TO "工作人员"')

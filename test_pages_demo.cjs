@@ -34,6 +34,8 @@ assert.ok(data.tables.vaccination_records.length >= 21);
 assert.doesNotMatch(JSON.stringify(data), /password_hash/);
 assert.deepEqual(data.tables.staff.map((row) => row.username), data.tables.staff.map((row) => String(row.staff_id).padStart(3, "0")));
 assert.equal(data.metadata.find((table) => table.name === "staff").fields.some((field) => field.name === "password"), false);
+assert.deepEqual(data.metadata.find((table) => table.name === "staff").fields.find((field) => field.name === "role").choices,
+  ["管理员", "接种员"]);
 
 function fakeStorage() {
   const values = new Map();
@@ -49,6 +51,8 @@ const sessionStorage = fakeStorage();
 const oldBrowserData = { version: 3, tables: structuredClone(data.tables) };
 oldBrowserData.tables.staff[0].username = "vax01";
 oldBrowserData.tables.staff[0].demo_password_digest = "old-demo-digest";
+oldBrowserData.tables.staff[11].role = "登记员";
+oldBrowserData.tables.staff[11].full_name = "演示登记员";
 localStorage.setItem("vaccination-pages-demo-v3", JSON.stringify(oldBrowserData));
 const window = {
   fetch: async (url) => {
@@ -73,6 +77,8 @@ async function call(pathname, method = "GET", body = undefined) {
   assert.equal((await call("/api/login", "POST", { username: "011", password: "" })).status, 200);
   assert.equal((await call("/api/login", "POST", { username: "999", password: "随便输入" })).status, 401);
   assert.doesNotMatch(localStorage.getItem("vaccination-pages-demo-v3"), /demo_password_digest|vax01/);
+  assert.doesNotMatch(localStorage.getItem("vaccination-pages-demo-v3"), /登记员/);
+  assert.equal((await call("/api/login", "POST", { username: "012", password: "任意" })).body.user.role, "管理员");
   assert.equal((await call("/api/meta")).body.tables.length, 5);
   assert.equal((await call("/api/records/staff?page=1")).status, 200);
   assert.equal((await call("/api/records/vaccination_records", "POST", {})).status, 403);
@@ -81,6 +87,9 @@ async function call(pathname, method = "GET", body = undefined) {
     full_name: "网页演示接种员", role: "接种员", status: "启用",
   });
   assert.equal(newStaff.status, 201, JSON.stringify(newStaff.body));
+  assert.equal((await call("/api/records/staff", "POST", {
+    full_name: "旧角色", role: "登记员", status: "启用",
+  })).status, 400);
   const newAccount = newStaff.body.record.username;
   assert.equal(newAccount, String(newStaff.body.record.staff_id).padStart(3, "0"));
   assert.equal((await call(`/api/records/staff/${newStaff.body.record.staff_id}`, "PATCH", { username: "999" })).status, 400);
@@ -90,7 +99,14 @@ async function call(pathname, method = "GET", body = undefined) {
 
   const vaccinator = await call("/api/login", "POST", { username: "001", password: "任意" });
   assert.equal(vaccinator.status, 200);
-  assert.equal((await call("/api/records/recipients", "POST", {})).status, 403);
+  assert.equal((await call("/api/records/vaccines", "POST", {})).status, 403);
+  assert.equal((await call("/api/records/vaccination_sites", "POST", {})).status, 403);
+  const newRecipient = await call("/api/records/recipients", "POST", {
+    full_name: "网页补录接种人", document_type: "其他证件", document_no: "DEMO-PAGES-P",
+    birth_date: "2000-01-01", gender: "未说明", contact_phone: "00000009997",
+  });
+  assert.equal(newRecipient.status, 201, JSON.stringify(newRecipient.body));
+  assert.equal((await call(`/api/records/recipients/${newRecipient.body.record.recipient_id}`, "DELETE")).status, 200);
   const body = { recipient_id: 1, vaccine_id: 3, site_id: 1, batch_no: "DEMO-PAGES-B1", vaccinated_at: "2026-12-08 19:00:00" };
   assert.equal((await call("/api/records/vaccination_records", "POST", { ...body, vaccinator_id: 2 })).status, 400);
   const before = (await call("/api/stats/vaccines")).body.rows.find((row) => row.vaccine_id === 3).vaccination_count;

@@ -18,6 +18,10 @@ with sqlite3.connect(DB) as conn:
                         'JOIN "接种点" s ON s.site_id=r.site_id '
                         'JOIN "工作人员" w ON w.staff_id=r.vaccinator_id').fetchone()[0] == counts["接种记录"]
     assert conn.execute('SELECT count(*) FROM "接种记录" r JOIN "工作人员" w ON w.staff_id=r.vaccinator_id WHERE w.role <> "接种员"').fetchone()[0] == 0
+    roles = {row[0] for row in conn.execute('SELECT DISTINCT role FROM "工作人员"')}
+    assert roles == {"管理员", "接种员"}, f"工作人员角色不正确：{roles}"
+    staff_schema = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='工作人员'").fetchone()[0]
+    assert "role IN ('管理员', '接种员')" in staff_schema and "登记员" not in staff_schema
     assert conn.execute('SELECT count(*) FROM "工作人员" WHERE username <> printf(\'%03d\', staff_id)').fetchone()[0] == 0
     indexes = {row[1] for row in conn.execute('PRAGMA index_list("接种记录")') if row[2]}
     assert "idx_records_recipient_vaccine_dose" in indexes
@@ -55,6 +59,12 @@ with sqlite3.connect(DB) as conn:
             conn.execute('INSERT INTO "接种记录" (recipient_id,vaccine_id,site_id,dose_no,batch_no,vaccinated_at,vaccinator_id) '
                          'VALUES (999999,1,1,1,"TEST","2026-12-08 10:00:00",1)')
             raise AssertionError("无效接种人外键未被拒绝")
+        except sqlite3.IntegrityError:
+            pass
+        try:
+            conn.execute('INSERT INTO "工作人员" (staff_id, username, full_name, role, status) '
+                         'VALUES (999999, "999999", "测试人员", "登记员", "启用")')
+            raise AssertionError("旧登记员角色未被数据库拒绝")
         except sqlite3.IntegrityError:
             pass
         try:

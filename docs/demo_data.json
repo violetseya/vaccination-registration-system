@@ -347,8 +347,8 @@
       {
         "staff_id": 12,
         "username": "012",
-        "full_name": "演示登记员",
-        "role": "登记员",
+        "full_name": "演示管理员02",
+        "role": "管理员",
         "status": "启用"
       }
     ],
@@ -822,7 +822,6 @@
           "kind": "text",
           "choices": [
             "管理员",
-            "登记员",
             "接种员"
           ],
           "default": null

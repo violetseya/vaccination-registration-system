@@ -94,7 +94,7 @@ TABLES: dict[str, TableSpec] = {
         (
             FieldSpec("username", "登录账号", kind="readonly"),
             FieldSpec("full_name", "姓名"),
-            FieldSpec("role", "角色", choices=("管理员", "登记员", "接种员")),
+            FieldSpec("role", "角色", choices=("管理员", "接种员")),
             FieldSpec("status", "状态", choices=("启用", "停用"), default="启用"),
         ),
         ("username", "full_name", "role", "status"),

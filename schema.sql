@@ -37,7 +37,7 @@ CREATE TABLE "工作人员" (
     staff_id      INTEGER PRIMARY KEY AUTOINCREMENT,
     username      TEXT NOT NULL UNIQUE CHECK (username = printf('%03d', staff_id)),
     full_name     TEXT NOT NULL CHECK (length(trim(full_name)) > 0),
-    role          TEXT NOT NULL CHECK (role IN ('管理员', '登记员', '接种员')),
+    role          TEXT NOT NULL CHECK (role IN ('管理员', '接种员')),
     status        TEXT NOT NULL DEFAULT '启用' CHECK (status IN ('启用', '停用'))
 );
 

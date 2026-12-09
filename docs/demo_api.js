@@ -42,6 +42,11 @@
         const username = String(row.staff_id).padStart(3, "0");
         if (row.username !== username) { row.username = username; changed = true; }
         if ("demo_password_digest" in row) { delete row.demo_password_digest; changed = true; }
+        if (row.role === "登记员") { row.role = "管理员"; changed = true; }
+        if (row.staff_id === 12 && row.full_name === "演示登记员") {
+          row.full_name = "演示管理员02";
+          changed = true;
+        }
       }
       if (!model.next_staff_id) {
         model.next_staff_id = Math.max(0, ...model.tables.staff.map((row) => row.staff_id)) + 1;
@@ -109,7 +114,8 @@
     if (method === "GET") return table !== "staff" || user.role === "管理员";
     if (table === "staff") return user.role === "管理员";
     if (table === "vaccination_records") return user.role === "接种员";
-    return user.role === "管理员" || user.role === "登记员";
+    if (table === "recipients") return user.role === "管理员" || user.role === "接种员";
+    return user.role === "管理员";
   }
 
   function bodyOf(options) {
