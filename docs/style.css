@@ -121,6 +121,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .record-shortcut-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .record-shortcut-actions .button { border-color: #b9ded2; color: #187d6d; }
 .record-shortcut-actions .button:hover { background: #e4f5ef; }
+.record-shortcut-actions .shortcut-add { color: #fff; background: #168e7f; border-color: #168e7f; }
+.record-shortcut-actions .shortcut-add:hover:not(:disabled) { color: #fff; background: #0e766c; border-color: #0e766c; }
 .overview-shortcuts { margin-top: 16px; }
 .shortcut-pair { display: flex; align-items: center; gap: 9px; }
 .shortcut-pair .text-button { white-space: nowrap; }
