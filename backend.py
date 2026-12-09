@@ -243,6 +243,11 @@ class Database:
     def __init__(self, path: str | Path = DEFAULT_DB):
         self.path = Path(path).resolve()
 
+    def check_connection(self) -> None:
+        """验证当前数据库文件仍可读取，并包含系统所需的表。"""
+        with self._connection() as connection:
+            connection.execute('SELECT 1 FROM "接种人" LIMIT 1').fetchone()
+
     @contextmanager
     def _connection(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
         if not self.path.is_file():

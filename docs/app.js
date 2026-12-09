@@ -123,6 +123,17 @@ function setConnection(connected) {
   connectionStatus.innerHTML = connected ? "<i></i>浏览器演示数据" : "<i></i>连接失败";
 }
 
+async function checkConnection() {
+  try {
+    const payload = await request("/api/health");
+    setConnection(true);
+    return payload;
+  } catch (error) {
+    setConnection(false);
+    throw error;
+  }
+}
+
 function setNavigation(view) {
   document.querySelectorAll(".nav-item").forEach((item) => {
     item.classList.toggle("active", item.dataset.view === view);
@@ -981,6 +992,27 @@ document.getElementById("logout-button").addEventListener("click", async () => {
   try { await request("/api/logout", { method: "POST" }); }
   finally { showLogin(); }
 });
+connectionStatus.addEventListener("click", async () => {
+  connectionStatus.disabled = true;
+  try {
+    const health = await checkConnection();
+    if (health.database !== "SQLite") {
+      notify("在线版使用当前浏览器的演示数据，没有可打开的 SQLite 文件");
+      return;
+    }
+    const result = await request("/api/database/open", { method: "POST" });
+    notify(result.result === "folder"
+      ? `未找到关联的数据库程序，已打开 ${result.filename} 所在文件夹`
+      : `已用系统默认程序打开 ${result.filename}`);
+  } catch (error) {
+    notify(`无法打开数据库：${error.message}`, true);
+  } finally {
+    connectionStatus.disabled = false;
+  }
+});
+setInterval(() => {
+  if (state.user) checkConnection().catch(() => {});
+}, 15000);
 
 (async function initialize() {
   try {

@@ -8,6 +8,8 @@
 
 GitHub Pages 的 `docs/` 使用与本地版相同的看板页面、样式和交互，可用演示账号登录，展示搜索、增删改查和统计。Pages 无法运行 Python 与 SQLite，因此在线操作只修改**当前浏览器的演示数据**，不会同步到其他人或本地数据库，也不能用来保存真实接种信息。完整 SQLite 功能须在本地运行。公开的初始演示数据由 `build_pages_demo.py` 生成；脚本会拒绝导出非模拟数据，避免误公开真实资料。
 
+本地看板右上角的“本地 SQLite 已连接”由后台实际读取数据库验证，每 15 秒自动检查一次。点击状态按钮，会尝试用电脑默认程序打开当前运行所用的 SQLite 文件；若系统没有关联数据库程序，则打开文件所在文件夹。在线 Pages 版点击同一位置会提示它使用浏览器演示数据，没有本地 SQLite 文件。
+
 代码仓库：[violetseya/vaccination-registration-system](https://github.com/violetseya/vaccination-registration-system)。进入仓库点击 **Code → Download ZIP**，解压后按上面的启动步骤运行。公开仓库当前版本不包含 SQLite 文件；`initialize_demo_db.py` 会在首次本机启动时生成模拟数据库。
 
 发布到 GitHub 后，在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 `main`，目录选 `/docs`。发布成功后，Pages 地址通常为 `https://<GitHub 用户名>.github.io/<仓库名>/`。`python build_release.py` 会生成 `release/vaccination-registration-system-offline.zip`，可直接发给需要在自己电脑上运行完整系统的人。

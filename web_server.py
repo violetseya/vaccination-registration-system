@@ -5,7 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import secrets
+import subprocess
+import sys
 import time
 import webbrowser
 from dataclasses import asdict
@@ -26,6 +29,20 @@ STATIC_FILES = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
+
+
+def open_database_file(path: Path) -> str:
+    """用系统默认程序打开当前 SQLite 文件；没有关联程序时定位其文件夹。"""
+    if sys.platform == "win32":
+        try:
+            os.startfile(str(path))
+            return "opened"
+        except OSError:
+            os.startfile(str(path.parent))
+            return "folder"
+    opener = "open" if sys.platform == "darwin" else "xdg-open"
+    subprocess.Popen([opener, str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return "opened"
 
 
 class SessionStore:
@@ -165,6 +182,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._send(204, b"", "image/x-icon")
             return
         if path == "/api/health" and method == "GET":
+            try:
+                self.database.check_connection()
+            except DataError as exc:
+                self._json(503, {"status": "unavailable", "error": str(exc)})
+                return
             self._json(200, {"status": "ok", "database": "SQLite"})
             return
         if path == "/api/login" and method == "POST":
@@ -190,6 +212,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/me" and method == "GET":
             self._json(200, {"user": user})
+            return
+        if path == "/api/database/open" and method == "POST":
+            self.database.check_connection()
+            result = open_database_file(self.database.path)
+            self._json(200, {"result": result, "filename": self.database.path.name})
             return
         if path == "/api/meta" and method == "GET":
             self._json(200, {"tables": self._metadata()})

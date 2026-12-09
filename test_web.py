@@ -10,8 +10,9 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from unittest.mock import patch
 
-from backend import DEFAULT_DB, Database
+from backend import DEFAULT_DB, DataError, Database
 from web_server import make_handler
 
 
@@ -60,6 +61,19 @@ class WebTests(unittest.TestCase):
         status, payload = self.call("POST", "/api/login", {"username": username, "password": password})
         self.assertEqual(status, 200, payload)
         return payload["user"]
+
+    def test_database_status_and_open_current_file(self):
+        self.assertEqual(self.call("POST", "/api/database/open")[0], 401)
+        self.assertEqual(self.call("GET", "/api/health"),
+                         (200, {"status": "ok", "database": "SQLite"}))
+        self.login("001", "任意内容")
+        with patch("web_server.open_database_file", return_value="opened") as opener:
+            self.assertEqual(self.call("POST", "/api/database/open"),
+                             (200, {"result": "opened", "filename": self.path.name}))
+            opener.assert_called_once_with(self.path)
+        with patch.object(self.db, "check_connection", side_effect=DataError("数据库不可读")):
+            self.assertEqual(self.call("GET", "/api/health"),
+                             (503, {"status": "unavailable", "error": "数据库不可读"}))
 
     def test_login_and_role_permissions(self):
         self.assertEqual(self.call("GET", "/")[0], 200)
