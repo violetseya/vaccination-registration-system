@@ -138,7 +138,7 @@ function setNavigation(view) {
   document.querySelectorAll(".nav-item").forEach((item) => {
     item.classList.toggle("active", item.dataset.view === view);
   });
-  breadcrumb.textContent = view === "overview" ? "总览看板" : view === "statistics" ? "统计汇总" : `${state.meta[view]?.label || "数据"}管理`;
+  breadcrumb.textContent = view === "overview" ? "系统首页" : view === "statistics" ? "统计汇总" : `${state.meta[view]?.label || "数据"}管理`;
 }
 
 function errorPage(message) {

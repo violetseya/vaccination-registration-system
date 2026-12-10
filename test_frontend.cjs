@@ -21,6 +21,9 @@ const context = vm.createContext({ document, setTimeout, clearTimeout });
 vm.runInContext(logic, context);
 const pageHtml = fs.readFileSync(path.join(__dirname, "dashboard", "index.html"), "utf8");
 assert.doesNotMatch(pageHtml, /id="menu-screen"/);
+assert.deepEqual([...pageHtml.matchAll(/class="nav-item(?: active)?" data-view="([^"]+)"/g)]
+  .slice(0, 2).map((match) => match[1]), ["overview", "vaccination_records"]);
+assert.match(pageHtml, />系统首页</);
 assert.match(pageHtml, /class="side-nav"[\s\S]*data-view="vaccination_records"[\s\S]*data-view="statistics"/);
 assert.match(source, /navigate\(nav\.dataset\.view\)/);
 vm.runInContext(`showLogin()`, context);

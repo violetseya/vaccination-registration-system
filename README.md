@@ -14,7 +14,7 @@ GitHub Pages 的 `docs/` 使用与本地版相同的看板页面、样式和交�
 
 发布到 GitHub 后，在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 `main`，目录选 `/docs`。发布成功后，Pages 地址通常为 `https://<GitHub 用户名>.github.io/<仓库名>/`。`python build_release.py` 会生成 `release/vaccination-registration-system-offline.zip`，可直接发给需要在自己电脑上运行完整系统的人。升级版本时可将新包中的程序文件解压到原文件夹；新包不含 `vaccination_registration.sqlite`，不会覆盖原文件夹内的数据。若解压到新文件夹，系统会创建另一份初始数据库，两个文件夹的数据彼此独立。
 
-程序启动后先进入工作人员登录页；登录后通过左侧菜单选择总览、五张数据表的管理模块或统计汇总。账号按工作人员编号补足三位自动生成，不能手动填写或修改：
+程序启动后先进入工作人员登录页；登录后通过左侧菜单选择系统首页、接种记录、其他数据表管理模块或统计汇总。账号按工作人员编号补足三位自动生成，不能手动填写或修改：
 
 | 角色 | 工作人员编号 | 登录账号 |
 | --- | ---: | --- |
