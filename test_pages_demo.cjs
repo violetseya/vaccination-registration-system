@@ -12,7 +12,7 @@ const pagesHtml = read("docs/index.html")
   .replace('href="./style.css"', 'href="/style.css"')
   .replace('  <script src="./demo_api.js" defer></script>\n', "")
   .replace('src="./app.js"', 'src="/app.js"')
-  .replace("<strong>在线演示</strong><small>数据仅保存在此浏览器</small>", "<strong>本地 SQLite</strong><small>数据仅保存在这台电脑</small>")
+  .replace("<strong>在线演示</strong>", "<strong>本地 SQLite</strong>")
   .replace("课程演示账号见仓库 README.md；数据仅保存在此浏览器，请勿输入真实个人信息。", "课程演示账号见 README.md；请勿用于真实个人信息。");
 assert.equal(pagesHtml, localHtml, "Pages 与本地版的 HTML 布局不一致");
 assert.equal(read("docs/style.css"), read("dashboard/style.css"), "Pages 与本地版的 CSS 不一致");

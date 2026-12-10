@@ -1,25 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1060" viewBox="0 0 1850 1060" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1000" viewBox="0 0 1850 1000" role="img" aria-labelledby="title desc">
 <title id="title">疫苗接种登记管理系统 ER 图</title>
 <desc id="desc">五张中文数据表，四条一对多联系。</desc>
 <rect width="1850" height="1060" fill="#F5F8FC"/>
 <text x="50" y="63" font-size="32" font-weight="700" fill="#17324D" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗接种登记管理系统 · ER 图</text>
-<text x="50" y="98" font-size="17" fill="#557089" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">5 张数据表 · 1 张业务流水表 · 4 条 1:n 联系 · 与 SQLite 实际建库一致</text>
 <path d="M540 320 L680 455" fill="none" stroke="#2864B4" stroke-width="3.5"/>
-<rect x="555" y="334" width="110" height="58" rx="12" fill="white" stroke="#2864B4" stroke-width="2"/>
-<text x="610" y="359" text-anchor="middle" font-size="18" font-weight="700" fill="#2864B4">1 : n</text>
-<text x="610" y="379" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接受接种</text>
+<rect x="555" y="343" width="110" height="44" rx="12" fill="white" stroke="#2864B4" stroke-width="2"/>
+<text x="610" y="371" text-anchor="middle" font-size="18" font-weight="700" fill="#2864B4">1 : n</text>
 <path d="M540 795 L680 670" fill="none" stroke="#188D9A" stroke-width="3.5"/>
-<rect x="555" y="719" width="110" height="58" rx="12" fill="white" stroke="#188D9A" stroke-width="2"/>
-<text x="610" y="744" text-anchor="middle" font-size="18" font-weight="700" fill="#188D9A">1 : n</text>
-<text x="610" y="764" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">用于接种</text>
+<rect x="555" y="728" width="110" height="44" rx="12" fill="white" stroke="#188D9A" stroke-width="2"/>
+<text x="610" y="756" text-anchor="middle" font-size="18" font-weight="700" fill="#188D9A">1 : n</text>
 <path d="M1310 320 L1170 455" fill="none" stroke="#7A5CB4" stroke-width="3.5"/>
-<rect x="1185" y="334" width="110" height="58" rx="12" fill="white" stroke="#7A5CB4" stroke-width="2"/>
-<text x="1240" y="359" text-anchor="middle" font-size="18" font-weight="700" fill="#7A5CB4">1 : n</text>
-<text x="1240" y="379" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">实施地点</text>
+<rect x="1185" y="343" width="110" height="44" rx="12" fill="white" stroke="#7A5CB4" stroke-width="2"/>
+<text x="1240" y="371" text-anchor="middle" font-size="18" font-weight="700" fill="#7A5CB4">1 : n</text>
 <path d="M1310 795 L1170 670" fill="none" stroke="#547181" stroke-width="3.5"/>
-<rect x="1185" y="719" width="110" height="58" rx="12" fill="white" stroke="#547181" stroke-width="2"/>
-<text x="1240" y="744" text-anchor="middle" font-size="18" font-weight="700" fill="#547181">1 : n</text>
-<text x="1240" y="764" text-anchor="middle" font-size="12" fill="#52677c" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种员确认</text>
+<rect x="1185" y="728" width="110" height="44" rx="12" fill="white" stroke="#547181" stroke-width="2"/>
+<text x="1240" y="756" text-anchor="middle" font-size="18" font-weight="700" fill="#547181">1 : n</text>
 <rect x="50" y="145" width="490" height="345" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
 <path d="M68 145 H522 Q540 145 540 163 V208 H50 V163 Q50 145 68 145" fill="#2864B4"/>
 <text x="72" y="184" font-size="23" font-weight="700" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种人</text>
@@ -166,5 +161,4 @@
 <text x="736" y="717" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">接种人员ID</text>
 <text x="990" y="717" font-size="15" fill="#435E78" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">确认接种员</text>
 <text x="1154" y="717" text-anchor="end" font-size="12" fill="#6F8296">INTEGER</text>
-<text x="50" y="1022" font-size="16" fill="#526B83" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">每条接种记录必须关联 1 位接种人、1 种疫苗、1 个接种点和 1 位工作人员（接种员）；每个父实体可对应 0～多条记录。</text>
 </svg>

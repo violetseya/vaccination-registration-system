@@ -48,8 +48,8 @@ with sqlite3.connect(DB) as conn:
         assert [(name, kind) for kind, name, _ in attributes] == [(row["name"], row["type"]) for row in columns[table]]
         assert [name for _, name, flag in attributes if flag == "PK"] == [expected[0][0]]
         assert {name for _, name, flag in attributes if flag == "FK"} == (
-            {source for source, _, _, _ in RELATIONS} if table == "接种记录" else set())
-    for source, parent, target, _ in RELATIONS:
+            {source for source, _, _ in RELATIONS} if table == "接种记录" else set())
+    for source, parent, target in RELATIONS:
         assert f"{parent} ||--o{{ 接种记录" in diagram
         assert source in [row["name"] for row in columns["接种记录"]]
         assert target in [row["name"] for row in columns[parent]]

@@ -16,10 +16,10 @@ LABELS = {
     "接种记录": [("接种记录ID", "记录编号"), ("接种人ID", "关联接种人"), ("疫苗ID", "关联疫苗"), ("接种点ID", "关联接种点"), ("剂次", "第几剂"), ("疫苗批号", "本次批号"), ("接种时间", "接种日期时间"), ("接种人员ID", "确认接种员")],
 }
 RELATIONS = [
-    ("接种人ID", "接种人", "接种人ID", "接受接种"),
-    ("疫苗ID", "疫苗", "疫苗ID", "用于接种"),
-    ("接种点ID", "接种点", "接种点ID", "实施地点"),
-    ("接种人员ID", "工作人员", "工作人员ID", "接种员确认"),
+    ("接种人ID", "接种人", "接种人ID"),
+    ("疫苗ID", "疫苗", "疫苗ID"),
+    ("接种点ID", "接种点", "接种点ID"),
+    ("接种人员ID", "工作人员", "工作人员ID"),
 ]
 
 
@@ -36,7 +36,7 @@ def check_database(conn: sqlite3.Connection) -> dict[str, list[sqlite3.Row]]:
         if [row["name"] for row in rows if row["pk"]] != [fields[0][0]]:
             raise ValueError(f"{table} 主键不一致")
         actual_fk = {(row["from"], row["table"], row["to"]) for row in conn.execute(f'PRAGMA foreign_key_list("{table}")')}
-        expected_fk = {(source, parent, target) for source, parent, target, _ in RELATIONS}
+        expected_fk = set(RELATIONS)
         if actual_fk != (expected_fk if table == "接种记录" else set()):
             raise ValueError(f"{table} 外键与 ER 图不一致：{actual_fk}")
         if table == "接种记录" and any(not row["notnull"] for row in rows if row["name"] in {item[0] for item in RELATIONS}):
@@ -49,22 +49,19 @@ def make_svg(columns: dict[str, list[sqlite3.Row]]) -> str:
     positions = {"接种人": (50, 145, "#2864B4"), "疫苗": (50, 620, "#188D9A"), "接种点": (1310, 145, "#7A5CB4"), "工作人员": (1310, 620, "#547181"), "接种记录": (680, 365, "#D27032")}
     font = "Microsoft YaHei, Noto Sans CJK SC, sans-serif"
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1060" viewBox="0 0 1850 1060" role="img" aria-labelledby="title desc">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1000" viewBox="0 0 1850 1000" role="img" aria-labelledby="title desc">',
         '<title id="title">疫苗接种登记管理系统 ER 图</title>',
         '<desc id="desc">五张中文数据表，四条一对多联系。</desc>',
         '<rect width="1850" height="1060" fill="#F5F8FC"/>',
         f'<text x="50" y="63" font-size="32" font-weight="700" fill="#17324D" font-family="{font}">疫苗接种登记管理系统 · ER 图</text>',
-        f'<text x="50" y="98" font-size="17" fill="#557089" font-family="{font}">5 张数据表 · 1 张业务流水表 · 4 条 1:n 联系 · 与 SQLite 实际建库一致</text>',
     ]
     links = [("接种人", 540, 320, 680, 455, 610, 365), ("疫苗", 540, 795, 680, 670, 610, 750), ("接种点", 1310, 320, 1170, 455, 1240, 365), ("工作人员", 1310, 795, 1170, 670, 1240, 750)]
-    captions = {parent: label for _, parent, _, label in RELATIONS}
     for parent, x1, y1, x2, y2, lx, ly in links:
         color = positions[parent][2]
         parts.append(f'<path d="M{x1} {y1} L{x2} {y2}" fill="none" stroke="{color}" stroke-width="3.5"/>')
-        parts.append(f'<rect x="{lx-55}" y="{ly-31}" width="110" height="58" rx="12" fill="white" stroke="{color}" stroke-width="2"/>')
-        parts.append(f'<text x="{lx}" y="{ly-6}" text-anchor="middle" font-size="18" font-weight="700" fill="{color}">1 : n</text>')
-        parts.append(f'<text x="{lx}" y="{ly+14}" text-anchor="middle" font-size="12" fill="#52677c" font-family="{font}">{captions[parent]}</text>')
-    fk_names = {source for source, _, _, _ in RELATIONS}
+        parts.append(f'<rect x="{lx-55}" y="{ly-22}" width="110" height="44" rx="12" fill="white" stroke="{color}" stroke-width="2"/>')
+        parts.append(f'<text x="{lx}" y="{ly+6}" text-anchor="middle" font-size="18" font-weight="700" fill="{color}">1 : n</text>')
+    fk_names = {source for source, _, _ in RELATIONS}
     for table, (x, y, color) in positions.items():
         fields = columns[table]
         card_height = 75 + 36 * len(fields) + 18
@@ -85,7 +82,6 @@ def make_svg(columns: dict[str, list[sqlite3.Row]]) -> str:
             parts.append(f'<text x="{x+56}" y="{row_y+24}" font-size="15" fill="#253A50" font-family="Consolas, Arial, sans-serif">{escape(name)}</text>')
             parts.append(f'<text x="{x+310}" y="{row_y+24}" font-size="15" fill="#435E78" font-family="{font}">{labels[name]}</text>')
             parts.append(f'<text x="{x+474}" y="{row_y+24}" text-anchor="end" font-size="12" fill="#6F8296">{escape(col["type"])}</text>')
-    parts.append(f'<text x="50" y="1022" font-size="16" fill="#526B83" font-family="{font}">每条接种记录必须关联 1 位接种人、1 种疫苗、1 个接种点和 1 位工作人员（接种员）；每个父实体可对应 0～多条记录。</text>')
     parts.append('</svg>')
     return "\n".join(parts) + "\n"
 
