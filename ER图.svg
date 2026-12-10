@@ -1,20 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1000" viewBox="0 0 1850 1000" role="img" aria-labelledby="title desc">
 <title id="title">疫苗接种登记管理系统 ER 图</title>
-<desc id="desc">五张中文数据表，四条一对多联系。</desc>
+<desc id="desc">五张中文数据表，四条一对多联系。每条线靠近基础资料表的一端标 1，靠近接种记录的一端标 n。</desc>
 <rect width="1850" height="1060" fill="#F5F8FC"/>
 <text x="50" y="63" font-size="32" font-weight="700" fill="#17324D" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">疫苗接种登记管理系统 · ER 图</text>
 <path d="M540 320 L680 455" fill="none" stroke="#2864B4" stroke-width="3.5"/>
-<rect x="555" y="343" width="110" height="44" rx="12" fill="white" stroke="#2864B4" stroke-width="2"/>
-<text x="610" y="371" text-anchor="middle" font-size="18" font-weight="700" fill="#2864B4">1 : n</text>
+<circle cx="568" cy="347" r="20" fill="white" stroke="#2864B4" stroke-width="3"/>
+<text x="568" y="354" text-anchor="middle" font-size="21" font-weight="700" fill="#2864B4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">1</text>
+<circle cx="652" cy="428" r="20" fill="white" stroke="#2864B4" stroke-width="3"/>
+<text x="652" y="435" text-anchor="middle" font-size="21" font-weight="700" fill="#2864B4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">n</text>
 <path d="M540 795 L680 670" fill="none" stroke="#188D9A" stroke-width="3.5"/>
-<rect x="555" y="728" width="110" height="44" rx="12" fill="white" stroke="#188D9A" stroke-width="2"/>
-<text x="610" y="756" text-anchor="middle" font-size="18" font-weight="700" fill="#188D9A">1 : n</text>
+<circle cx="568" cy="770" r="20" fill="white" stroke="#188D9A" stroke-width="3"/>
+<text x="568" y="777" text-anchor="middle" font-size="21" font-weight="700" fill="#188D9A" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">1</text>
+<circle cx="652" cy="695" r="20" fill="white" stroke="#188D9A" stroke-width="3"/>
+<text x="652" y="702" text-anchor="middle" font-size="21" font-weight="700" fill="#188D9A" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">n</text>
 <path d="M1310 320 L1170 455" fill="none" stroke="#7A5CB4" stroke-width="3.5"/>
-<rect x="1185" y="343" width="110" height="44" rx="12" fill="white" stroke="#7A5CB4" stroke-width="2"/>
-<text x="1240" y="371" text-anchor="middle" font-size="18" font-weight="700" fill="#7A5CB4">1 : n</text>
+<circle cx="1282" cy="347" r="20" fill="white" stroke="#7A5CB4" stroke-width="3"/>
+<text x="1282" y="354" text-anchor="middle" font-size="21" font-weight="700" fill="#7A5CB4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">1</text>
+<circle cx="1198" cy="428" r="20" fill="white" stroke="#7A5CB4" stroke-width="3"/>
+<text x="1198" y="435" text-anchor="middle" font-size="21" font-weight="700" fill="#7A5CB4" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">n</text>
 <path d="M1310 795 L1170 670" fill="none" stroke="#547181" stroke-width="3.5"/>
-<rect x="1185" y="728" width="110" height="44" rx="12" fill="white" stroke="#547181" stroke-width="2"/>
-<text x="1240" y="756" text-anchor="middle" font-size="18" font-weight="700" fill="#547181">1 : n</text>
+<circle cx="1282" cy="770" r="20" fill="white" stroke="#547181" stroke-width="3"/>
+<text x="1282" y="777" text-anchor="middle" font-size="21" font-weight="700" fill="#547181" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">1</text>
+<circle cx="1198" cy="695" r="20" fill="white" stroke="#547181" stroke-width="3"/>
+<text x="1198" y="702" text-anchor="middle" font-size="21" font-weight="700" fill="#547181" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">n</text>
 <rect x="50" y="145" width="490" height="345" rx="18" fill="white" stroke="#D6E1EA" stroke-width="2"/>
 <path d="M68 145 H522 Q540 145 540 163 V208 H50 V163 Q50 145 68 145" fill="#2864B4"/>
 <text x="72" y="184" font-size="23" font-weight="700" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">接种人</text>

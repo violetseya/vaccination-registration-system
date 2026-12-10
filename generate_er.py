@@ -51,16 +51,19 @@ def make_svg(columns: dict[str, list[sqlite3.Row]]) -> str:
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1000" viewBox="0 0 1850 1000" role="img" aria-labelledby="title desc">',
         '<title id="title">疫苗接种登记管理系统 ER 图</title>',
-        '<desc id="desc">五张中文数据表，四条一对多联系。</desc>',
+        '<desc id="desc">五张中文数据表，四条一对多联系。每条线靠近基础资料表的一端标 1，靠近接种记录的一端标 n。</desc>',
         '<rect width="1850" height="1060" fill="#F5F8FC"/>',
         f'<text x="50" y="63" font-size="32" font-weight="700" fill="#17324D" font-family="{font}">疫苗接种登记管理系统 · ER 图</text>',
     ]
-    links = [("接种人", 540, 320, 680, 455, 610, 365), ("疫苗", 540, 795, 680, 670, 610, 750), ("接种点", 1310, 320, 1170, 455, 1240, 365), ("工作人员", 1310, 795, 1170, 670, 1240, 750)]
-    for parent, x1, y1, x2, y2, lx, ly in links:
+    links = [("接种人", 540, 320, 680, 455), ("疫苗", 540, 795, 680, 670), ("接种点", 1310, 320, 1170, 455), ("工作人员", 1310, 795, 1170, 670)]
+    for parent, x1, y1, x2, y2 in links:
         color = positions[parent][2]
         parts.append(f'<path d="M{x1} {y1} L{x2} {y2}" fill="none" stroke="{color}" stroke-width="3.5"/>')
-        parts.append(f'<rect x="{lx-55}" y="{ly-22}" width="110" height="44" rx="12" fill="white" stroke="{color}" stroke-width="2"/>')
-        parts.append(f'<text x="{lx}" y="{ly+6}" text-anchor="middle" font-size="18" font-weight="700" fill="{color}">1 : n</text>')
+        for mark, ratio in (("1", 0.2), ("n", 0.8)):
+            mx = round(x1 + (x2 - x1) * ratio)
+            my = round(y1 + (y2 - y1) * ratio)
+            parts.append(f'<circle cx="{mx}" cy="{my}" r="20" fill="white" stroke="{color}" stroke-width="3"/>')
+            parts.append(f'<text x="{mx}" y="{my+7}" text-anchor="middle" font-size="21" font-weight="700" fill="{color}" font-family="{font}">{mark}</text>')
     fk_names = {source for source, _, _ in RELATIONS}
     for table, (x, y, color) in positions.items():
         fields = columns[table]
